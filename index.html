@@ -10,8 +10,7 @@
       --bg: #090d16;
       --surface: #111827;
       --surface-2: #172033;
-      --surface-hover: #1e293b;
-      --border: rgba(148, 163, 184, 0.14);
+      --border: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #6366f1;
@@ -36,9 +35,42 @@
         var(--bg);
       color: var(--text);
       padding: 32px 16px 64px;
+      overflow-x: hidden;
+    }
+
+    /* Yog'ib turuvchi qor qatlami */
+    #snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(226, 232, 240, 0.72));
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -14px, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(var(--drift, 18px), 50vh, 0) scale(0.95);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 18px) * -0.5), 105vh, 0) scale(1);
+      }
     }
 
     .wrap {
+      position: relative;
+      z-index: 2;
       max-width: 980px;
       margin: 0 auto;
       animation: appear 0.4s ease both;
@@ -114,6 +146,7 @@
     }
 
     .nav-btn {
+      position: relative;
       border: none;
       background: transparent;
       color: var(--muted);
@@ -132,7 +165,7 @@
     .nav-btn span.tag {
       font-size: 10.5px;
       font-weight: 500;
-      opacity: 0.75;
+      opacity: 0.78;
     }
 
     .nav-btn:hover {
@@ -146,12 +179,49 @@
       box-shadow: 0 10px 24px -8px rgba(99, 102, 241, 0.7);
     }
 
-    .card {
+    /* Rasmdagidek tepada turuvchi qor qatlami */
+    .snow-cap-card {
+      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 26px;
+      padding: 28px 26px 26px;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .snow-cap-top {
+      position: absolute;
+      top: -6px;
+      left: 18px;
+      width: 170px;
+      height: 22px;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(186, 230, 253, 0.28));
+    }
+
+    .snow-cap-top-right {
+      position: absolute;
+      top: -5px;
+      right: 26px;
+      width: 135px;
+      height: 20px;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(186, 230, 253, 0.25));
+    }
+
+    .btn-snow-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .btn-snow-cap {
+      position: absolute;
+      top: -5px;
+      left: 8px;
+      width: 78px;
+      height: 15px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(186, 230, 253, 0.3));
     }
 
     .tab-pane {
@@ -266,8 +336,55 @@
       cursor: not-allowed;
     }
 
-    .msg {
+    /* To'lib boruvchi foiz progress-bar */
+    .progress-box {
       margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .progress-box.show {
+      display: block;
+      animation: appear 0.2s ease both;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+
+    .progress-pct {
+      font-weight: 700;
+      color: var(--primary-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-2), #a5f3fc);
+      transition: width 0.22s ease;
+    }
+
+    .msg {
+      margin-top: 14px;
       padding: 13px 15px;
       border-radius: 12px;
       font-size: 13.5px;
@@ -305,6 +422,7 @@
         flex-direction: column;
         align-items: stretch;
       }
+      .btn-snow-wrap,
       .btn {
         width: 100%;
       }
@@ -312,6 +430,8 @@
   </style>
 </head>
 <body>
+  <div id="snow-layer" aria-hidden="true"></div>
+
   <div class="wrap">
     <div class="top">
       <div class="brand">
@@ -343,7 +463,24 @@
       </button>
     </div>
 
-    <div class="card">
+    <div class="card snow-cap-card">
+      <!-- Rasmdagidek tepada osilib turgan qor qatlamlari -->
+      <svg class="snow-cap-top" viewBox="0 0 170 22" fill="none">
+        <path
+          d="M4 6C16 2 32 1 48 4C62 7 74 3 92 4C112 5 128 2 146 5C156 6 163 8 166 10C160 12 152 11 144 10C138 14 136 19 134 19C132 19 131 13 127 10C114 10 100 11 84 10C66 9 48 11 30 11C24 14 22 18 20 18C18 18 17 13 13 11C8 10 4 9 4 6Z"
+          fill="#e0f2fe"
+          fill-opacity="0.92"
+        />
+      </svg>
+
+      <svg class="snow-cap-top-right" viewBox="0 0 135 20" fill="none">
+        <path
+          d="M5 7C18 3 34 2 52 5C68 8 84 4 104 5C116 6 125 8 130 10C122 12 112 11 102 10C99 14 98 18 96 18C94 18 93 13 90 10C74 10 54 11 34 11C28 14 26 17 24 17C22 17 21 12 17 11C11 10 6 9 5 7Z"
+          fill="#e0f2fe"
+          fill-opacity="0.88"
+        />
+      </svg>
+
       <!-- 1. ZICHLASH -->
       <div class="tab-pane active" id="pane-compress">
         <div class="pane-head">
@@ -365,7 +502,25 @@
               <option value="0.35">Kuchli (kichik hajm, 35%)</option>
             </select>
           </div>
-          <button class="btn" id="c-btn" disabled>Zichlab yuklab olish</button>
+          <div class="btn-snow-wrap">
+            <svg class="btn-snow-cap" viewBox="0 0 80 15" fill="none">
+              <path
+                d="M3 5C15 2 35 2 55 4C66 5 74 7 77 8C70 10 58 9 45 9C42 12 41 14 39 14C37 14 36 10 33 9C20 9 9 9 3 5Z"
+                fill="#f0f9ff"
+                fill-opacity="0.92"
+              />
+            </svg>
+            <button class="btn" id="c-btn" disabled>Zichlab yuklab olish</button>
+          </div>
+        </div>
+        <div class="progress-box" id="c-prog">
+          <div class="progress-top">
+            <span id="c-prog-label">Jarayon boshlanmoqda...</span>
+            <span class="progress-pct" id="c-prog-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="c-prog-fill"></div>
+          </div>
         </div>
         <div class="msg" id="c-msg"></div>
       </div>
@@ -390,7 +545,25 @@
               <option value="a4">A4 sahifaga joylashtirish</option>
             </select>
           </div>
-          <button class="btn" id="i-btn" disabled>PDF yaratish</button>
+          <div class="btn-snow-wrap">
+            <svg class="btn-snow-cap" viewBox="0 0 80 15" fill="none">
+              <path
+                d="M3 5C15 2 35 2 55 4C66 5 74 7 77 8C70 10 58 9 45 9C42 12 41 14 39 14C37 14 36 10 33 9C20 9 9 9 3 5Z"
+                fill="#f0f9ff"
+                fill-opacity="0.92"
+              />
+            </svg>
+            <button class="btn" id="i-btn" disabled>PDF yaratish</button>
+          </div>
+        </div>
+        <div class="progress-box" id="i-prog">
+          <div class="progress-top">
+            <span id="i-prog-label">Jarayon boshlanmoqda...</span>
+            <span class="progress-pct" id="i-prog-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="i-prog-fill"></div>
+          </div>
         </div>
         <div class="msg" id="i-msg"></div>
       </div>
@@ -409,7 +582,25 @@
         <div class="meta" id="o-meta">Fayl tanlanmagan</div>
         <div class="bar">
           <div class="field">LibreOffice server orqali konvertatsiya</div>
-          <button class="btn" id="o-btn" disabled>PDFga o‘tkazish</button>
+          <div class="btn-snow-wrap">
+            <svg class="btn-snow-cap" viewBox="0 0 80 15" fill="none">
+              <path
+                d="M3 5C15 2 35 2 55 4C66 5 74 7 77 8C70 10 58 9 45 9C42 12 41 14 39 14C37 14 36 10 33 9C20 9 9 9 3 5Z"
+                fill="#f0f9ff"
+                fill-opacity="0.92"
+              />
+            </svg>
+            <button class="btn" id="o-btn" disabled>PDFga o‘tkazish</button>
+          </div>
+        </div>
+        <div class="progress-box" id="o-prog">
+          <div class="progress-top">
+            <span id="o-prog-label">Jarayon boshlanmoqda...</span>
+            <span class="progress-pct" id="o-prog-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="o-prog-fill"></div>
+          </div>
         </div>
         <div class="msg" id="o-msg"></div>
       </div>
@@ -428,7 +619,25 @@
         <div class="meta" id="m-meta">PDF fayllar tanlanmagan</div>
         <div class="bar">
           <div class="field">Brauzerda tez birlashtiriladi</div>
-          <button class="btn" id="m-btn" disabled>Birlashtirib yuklash</button>
+          <div class="btn-snow-wrap">
+            <svg class="btn-snow-cap" viewBox="0 0 80 15" fill="none">
+              <path
+                d="M3 5C15 2 35 2 55 4C66 5 74 7 77 8C70 10 58 9 45 9C42 12 41 14 39 14C37 14 36 10 33 9C20 9 9 9 3 5Z"
+                fill="#f0f9ff"
+                fill-opacity="0.92"
+              />
+            </svg>
+            <button class="btn" id="m-btn" disabled>Birlashtirib yuklash</button>
+          </div>
+        </div>
+        <div class="progress-box" id="m-prog">
+          <div class="progress-top">
+            <span id="m-prog-label">Jarayon boshlanmoqda...</span>
+            <span class="progress-pct" id="m-prog-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="m-prog-fill"></div>
+          </div>
         </div>
         <div class="msg" id="m-msg"></div>
       </div>
@@ -438,6 +647,79 @@
   <script>
     const CONVERT_URL = "https://office-to-pdf-ds37.onrender.com/convert";
     const MAX_BYTES = 20 * 1024 * 1024;
+
+    // Yog'ib turuvchi qor zarralarini yaratish
+    (function initSnow() {
+      const layer = document.getElementById("snow-layer");
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const f = document.createElement("div");
+        f.className = "flake";
+        const size = 2.5 + Math.random() * 4.5;
+        const left = Math.random() * 100;
+        const duration = 8 + Math.random() * 10;
+        const delay = -(Math.random() * duration);
+        const drift = (Math.random() > 0.5 ? 1 : -1) * (12 + Math.random() * 26);
+
+        f.style.width = `${size}px`;
+        f.style.height = `${size}px`;
+        f.style.left = `${left}%`;
+        f.style.opacity = `${0.35 + Math.random() * 0.6}`;
+        f.style.animationDuration = `${duration}s`;
+        f.style.animationDelay = `${delay}s`;
+        f.style.setProperty("--drift", `${drift}px`);
+        layer.appendChild(f);
+      }
+    })();
+
+    // To'lib boruvchi foiz boshqaruvchi
+    function createProgress(prefix) {
+      const box = document.getElementById(`${prefix}-prog`);
+      const fill = document.getElementById(`${prefix}-prog-fill`);
+      const pctEl = document.getElementById(`${prefix}-prog-pct`);
+      const labelEl = document.getElementById(`${prefix}-prog-label`);
+      let current = 0;
+      let timer = null;
+
+      function setPct(val, text) {
+        current = Math.max(0, Math.min(100, Math.round(val)));
+        fill.style.width = `${current}%`;
+        pctEl.textContent = `${current}%`;
+        if (text) labelEl.textContent = text;
+      }
+
+      function start(text = "Bajarilmoqda...", maxAuto = 90, stepMs = 260) {
+        stop();
+        box.classList.add("show");
+        setPct(4, text);
+        timer = setInterval(() => {
+          if (current < maxAuto) {
+            const inc = current < 45 ? 6 : current < 75 ? 3 : 1;
+            setPct(Math.min(maxAuto, current + inc));
+          }
+        }, stepMs);
+      }
+
+      function finish(text = "100% tayyor!") {
+        stop();
+        setPct(100, text);
+      }
+
+      function stop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function hide() {
+        stop();
+        box.classList.remove("show");
+        setPct(0, "");
+      }
+
+      return { setPct, start, finish, stop, hide };
+    }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -512,6 +794,7 @@
     const cMeta = document.getElementById("c-meta");
     const cBtn = document.getElementById("c-btn");
     const cMsg = document.getElementById("c-msg");
+    const cProg = createProgress("c");
 
     bindDrop(cDrop, cInput, (files) => {
       const f = files[0];
@@ -520,17 +803,20 @@
       cMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
       cBtn.disabled = false;
       cMsg.className = "msg";
+      cProg.hide();
     });
 
     cBtn.addEventListener("click", async () => {
       if (!cFile) return;
       cBtn.disabled = true;
+      cMsg.className = "msg";
       const q = parseFloat(document.getElementById("c-quality").value);
-      showMsg(cMsg, "info", "Zichlashtirilmoqda...");
+      cProg.start("Zichlashtirilmoqda...", 92, 160);
 
       try {
         if (cFile.type.startsWith("image/")) {
           const img = await readImg(await readDataUrl(cFile));
+          cProg.setPct(55, "Rasm qayta ishlanmoqda...");
           const canvas = document.createElement("canvas");
           canvas.width = img.naturalWidth;
           canvas.height = img.naturalHeight;
@@ -538,6 +824,7 @@
           const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
           const base = cFile.name.replace(/\.[^/.]+$/, "");
           saveBlob(blob, `${base}_zichlangan.jpg`);
+          cProg.finish("Tayyor (100%)");
           showMsg(
             cMsg,
             "ok",
@@ -546,6 +833,7 @@
         } else if (cFile.type === "application/pdf") {
           const { PDFDocument } = PDFLib;
           const src = await PDFDocument.load(await cFile.arrayBuffer(), { ignoreEncryption: true });
+          cProg.setPct(60, "PDF sahifalari optimallanmoqda...");
           const out = await PDFDocument.create();
           const pages = await out.copyPages(src, src.getPageIndices());
           pages.forEach((p) => out.addPage(p));
@@ -553,6 +841,7 @@
           const blob = new Blob([bytes], { type: "application/pdf" });
           const base = cFile.name.replace(/\.[^/.]+$/, "");
           saveBlob(blob, `${base}_zichlangan.pdf`);
+          cProg.finish("Tayyor (100%)");
           showMsg(
             cMsg,
             "ok",
@@ -562,6 +851,7 @@
           throw new Error("Faqat rasm yoki PDF fayl tanlang.");
         }
       } catch (e) {
+        cProg.stop();
         showMsg(cMsg, "err", `Xatolik: ${e.message}`);
       } finally {
         cBtn.disabled = false;
@@ -575,6 +865,7 @@
     const iMeta = document.getElementById("i-meta");
     const iBtn = document.getElementById("i-btn");
     const iMsg = document.getElementById("i-msg");
+    const iProg = createProgress("i");
 
     bindDrop(iDrop, iInput, (files) => {
       iFiles = files;
@@ -583,19 +874,25 @@
         : "Rasmlar tanlanmagan";
       iBtn.disabled = !files.length;
       iMsg.className = "msg";
+      iProg.hide();
     });
 
     iBtn.addEventListener("click", async () => {
       if (!iFiles.length) return;
       iBtn.disabled = true;
-      showMsg(iMsg, "info", "PDFga yig‘ilmoqda...");
+      iMsg.className = "msg";
+      iProg.start("Rasmlar PDFga yig‘ilmoqda...", 90, 220);
 
       try {
         const { PDFDocument } = PDFLib;
         const doc = await PDFDocument.create();
         const mode = document.getElementById("i-page").value;
 
-        for (const f of iFiles) {
+        for (let idx = 0; idx < iFiles.length; idx++) {
+          const f = iFiles[idx];
+          const stepPct = Math.round(((idx + 1) / iFiles.length) * 88);
+          iProg.setPct(stepPct, `Rasm ${idx + 1}/${iFiles.length} qo‘shilmoqda...`);
+
           const img = await readImg(await readDataUrl(f));
           const canvas = document.createElement("canvas");
           canvas.width = img.naturalWidth;
@@ -629,21 +926,24 @@
 
         const bytes = await doc.save();
         saveBlob(new Blob([bytes], { type: "application/pdf" }), "talaba_rasmlar.pdf");
+        iProg.finish("Tayyor (100%)");
         showMsg(iMsg, "ok", "PDF tayyor va yuklab olindi!");
       } catch (e) {
+        iProg.stop();
         showMsg(iMsg, "err", `Xatolik: ${e.message}`);
       } finally {
         iBtn.disabled = false;
       }
     });
 
-    // 3. Office -> PDF
+    // 3. Office -> PDF (XHR bilan real yuklash foizi + server javobini kutish)
     let oFile = null;
     const oDrop = document.getElementById("o-drop");
     const oInput = document.getElementById("o-input");
     const oMeta = document.getElementById("o-meta");
     const oBtn = document.getElementById("o-btn");
     const oMsg = document.getElementById("o-msg");
+    const oProg = createProgress("o");
 
     bindDrop(oDrop, oInput, (files) => {
       const f = files[0];
@@ -653,33 +953,62 @@
         oBtn.disabled = true;
         oMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
         showMsg(oMsg, "err", "Fayl 20 MB dan oshmasligi kerak.");
+        oProg.hide();
         return;
       }
       oFile = f;
       oMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
       oBtn.disabled = false;
       oMsg.className = "msg";
+      oProg.hide();
     });
 
-    oBtn.addEventListener("click", async () => {
+    oBtn.addEventListener("click", () => {
       if (!oFile) return;
       oBtn.disabled = true;
-      showMsg(oMsg, "info", "Konvertatsiya qilinmoqda... Server uyg‘onayotgan bo‘lsa, biroz kuting.");
+      oMsg.className = "msg";
+      oProg.start("Fayl serverga yuborilmoqda...", 45, 250);
 
-      try {
-        const fd = new FormData();
-        fd.append("file", oFile);
-        const res = await fetch(CONVERT_URL, { method: "POST", body: fd });
-        if (!res.ok) throw new Error((await res.text()) || `Xato: ${res.status}`);
-        const blob = await res.blob();
-        const base = oFile.name.replace(/\.[^/.]+$/, "");
-        saveBlob(blob, `${base}.pdf`);
-        showMsg(oMsg, "ok", `Tayyor! ${base}.pdf yuklab olindi.`);
-      } catch (e) {
-        showMsg(oMsg, "err", `Xatolik: ${e.message}`);
-      } finally {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", CONVERT_URL, true);
+      xhr.responseType = "blob";
+
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const upPct = Math.round((e.loaded / e.total) * 45);
+          oProg.setPct(upPct, `Yuklanmoqda (${upPct}%)...`);
+          if (upPct >= 45) {
+            oProg.start("LibreOffice PDFga o‘girmoqda...", 94, 450);
+          }
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const base = oFile.name.replace(/\.[^/.]+$/, "");
+          saveBlob(xhr.response, `${base}.pdf`);
+          oProg.finish("Tayyor (100%)");
+          showMsg(oMsg, "ok", `Tayyor! ${base}.pdf yuklab olindi.`);
+        } else {
+          oProg.stop();
+          const reader = new FileReader();
+          reader.onload = () => {
+            showMsg(oMsg, "err", `Xatolik: ${reader.result || `Kod: ${xhr.status}`}`);
+          };
+          reader.readAsText(xhr.response || new Blob());
+        }
         oBtn.disabled = false;
-      }
+      };
+
+      xhr.onerror = () => {
+        oProg.stop();
+        showMsg(oMsg, "err", "Tarmoq xatoligi: serverga ulanib bo‘lmadi.");
+        oBtn.disabled = false;
+      };
+
+      const fd = new FormData();
+      fd.append("file", oFile);
+      xhr.send(fd);
     });
 
     // 4. PDF qo'shish
@@ -689,6 +1018,7 @@
     const mMeta = document.getElementById("m-meta");
     const mBtn = document.getElementById("m-btn");
     const mMsg = document.getElementById("m-msg");
+    const mProg = createProgress("m");
 
     bindDrop(mDrop, mInput, (files) => {
       mFiles = files;
@@ -697,25 +1027,32 @@
         : "PDF fayllar tanlanmagan";
       mBtn.disabled = files.length < 2;
       mMsg.className = "msg";
+      mProg.hide();
     });
 
     mBtn.addEventListener("click", async () => {
       if (mFiles.length < 2) return;
       mBtn.disabled = true;
-      showMsg(mMsg, "info", "PDF fayllar birlashtirilmoqda...");
+      mMsg.className = "msg";
+      mProg.start("PDF fayllar birlashtirilmoqda...", 90, 220);
 
       try {
         const { PDFDocument } = PDFLib;
         const merged = await PDFDocument.create();
-        for (const f of mFiles) {
+        for (let idx = 0; idx < mFiles.length; idx++) {
+          const f = mFiles[idx];
+          const pct = Math.round(((idx + 1) / mFiles.length) * 88);
+          mProg.setPct(pct, `PDF ${idx + 1}/${mFiles.length} qo‘shilmoqda...`);
           const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
           const pages = await merged.copyPages(src, src.getPageIndices());
           pages.forEach((p) => merged.addPage(p));
         }
         const bytes = await merged.save();
         saveBlob(new Blob([bytes], { type: "application/pdf" }), "birlashtirilgan.pdf");
+        mProg.finish("Tayyor (100%)");
         showMsg(mMsg, "ok", "Barcha PDFlar bitta faylga birlashtirildi!");
       } catch (e) {
+        mProg.stop();
         showMsg(mMsg, "err", `Xatolik: ${e.message}`);
       } finally {
         mBtn.disabled = false;
