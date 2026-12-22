@@ -745,15 +745,19 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
+    function openFilePicker(inputEl, isLockedFn) {
+      if (isLockedFn && isLockedFn()) return;
+      inputEl.value = "";
+      inputEl.click();
+    }
+
     function bindDrop(dropEl, pickBtn, inputEl, isLockedFn, cb) {
       dropEl.addEventListener("click", (e) => {
-        if (isLockedFn && isLockedFn()) return;
-        if (e.target !== pickBtn) inputEl.click();
+        if (e.target !== pickBtn) openFilePicker(inputEl, isLockedFn);
       });
       pickBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (isLockedFn && isLockedFn()) return;
-        inputEl.click();
+        openFilePicker(inputEl, isLockedFn);
       });
       ["dragenter", "dragover"].forEach((ev) => {
         dropEl.addEventListener(ev, (e) => {
@@ -914,6 +918,7 @@
           }
 
           cResult = { blob: finalBlob, name: outName };
+          cFile = null; cInput.value = ""; cName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin"; updateCompressMode(null);
           cProg.finish("Tayyor (100%)");
           cResInfo.textContent = `${outName} · ${note}`;
           cRes.classList.add("show");
@@ -1007,6 +1012,7 @@
         const blob = new Blob([bytes], { type: "application/pdf" });
         const outName = "talaba_rasmlar.pdf";
         iResult = { blob, name: outName };
+        iFiles = []; iInput.value = ""; iName.textContent = "Jarayon yakunlandi — yana rasm tanlashingiz mumkin";
         iProg.finish("Tayyor (100%)");
         iResInfo.textContent = `${outName} · ${iFiles.length} ta sahifa · ${(blob.size / 1048576).toFixed(2)} MB`;
         iRes.classList.add("show");
@@ -1096,6 +1102,7 @@
           const outName = `${base}.pdf`;
           const blob = xhr.response;
           oResult = { blob, name: outName };
+          oFile = null; oInput.value = ""; oName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin";
           oProg.finish("Tayyor (100%)");
           oResInfo.textContent = `${outName} · ${(blob.size / 1048576).toFixed(2)} MB`;
           oRes.classList.add("show");
@@ -1171,6 +1178,7 @@
         const blob = new Blob([bytes], { type: "application/pdf" });
         const outName = "birlashtirilgan.pdf";
         mResult = { blob, name: outName };
+        mFiles = []; mInput.value = ""; mName.textContent = "Jarayon yakunlandi — yana PDF tanlashingiz mumkin";
         mProg.finish("Tayyor (100%)");
         mResInfo.textContent = `${outName} · ${mFiles.length} ta fayl · ${(blob.size / 1048576).toFixed(2)} MB`;
         mRes.classList.add("show");
