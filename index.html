@@ -425,12 +425,7 @@
                 <option value="75">Yengil (75%)</option>
                 <option value="55" selected>O‘rta (55%)</option>
                 <option value="35">Kuchli (35%)</option>
-                <option value="custom">Boshqa foiz...</option>
               </select>
-              <div class="pct-custom-wrap hidden-control" id="c-custom-wrap">
-                <input type="number" id="c-custom-pct" class="pct-custom-input" min="10" max="95" value="55" aria-label="Foiz qiymati" />
-                <span class="pct-unit">%</span>
-              </div>
               <button type="button" class="action-btn" id="c-btn" disabled>
                 <span class="spinner"></span>
                 <span class="btn-label">Boshlash</span>
@@ -922,16 +917,14 @@
     const cInput = document.getElementById("c-input"), cName = document.getElementById("c-name");
     const cClearBtn = document.getElementById("c-clear-btn");
     const cHint = document.getElementById("c-hint"), cQuality = document.getElementById("c-quality");
-    const cCustomWrap = document.getElementById("c-custom-wrap"), cCustomPct = document.getElementById("c-custom-pct");
     const cEst = document.getElementById("c-est");
     const cBtn = document.getElementById("c-btn"), cMsg = document.getElementById("c-msg");
     const cProg = createProgress("c"), cRes = document.getElementById("c-res");
     const cResInfo = document.getElementById("c-res-info");
 
     function getSelectedCompressPct() {
-      let pct = cQuality.value === "custom" ? parseInt(cCustomPct.value, 10) : parseInt(cQuality.value, 10);
-      if (Number.isNaN(pct)) pct = 55;
-      return Math.max(10, Math.min(95, pct));
+      const pct = parseInt(cQuality.value, 10);
+      return [75, 55, 35].includes(pct) ? pct : 55;
     }
 
     function updateCompressEstimate() {
@@ -946,43 +939,29 @@
       const estMb = origMb * factor;
       const savedMb = Math.max(0, origMb - estMb);
       cEst.classList.add("show");
-      cEst.textContent = `Tanlangan sifat: ${pct}% · Taxminiy yangi hajm: ~${estMb.toFixed(2)} MB (taxminan ~${savedMb.toFixed(2)} MB kamayishi mumkin; aniq hajm rasm tarkibiga bog‘liq).`;
+      cEst.textContent = `Tanlangan sifat: ${pct}% · Taxminiy yangi hajm: ~${estMb.toFixed(2)} MB (taxminan ~${savedMb.toFixed(2)} MB kamayishi mumkin).`;
     }
 
     function updateCompressMode(file) {
+      cQuality.classList.remove("hidden-control");
       if (!file) {
-        cQuality.classList.remove("hidden-control");
-        cCustomWrap.classList.toggle("hidden-control", cQuality.value !== "custom");
-        cHint.textContent = "Rasm tanlanganda sifat foizi va taxminiy MB chiqadi";
+        cHint.textContent = "3 ta foizdan birini tanlang (75%, 55%, 35%)";
         cEst.classList.remove("show");
         cEst.textContent = "";
         return;
       }
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        cQuality.classList.add("hidden-control");
-        cCustomWrap.classList.add("hidden-control");
         cEst.classList.remove("show");
         cEst.textContent = "";
         cHint.textContent = "PDF uchun alohida siqish yo‘q (Ghostscript qo‘shilmaguncha obyektlar tartiblanadi)";
       } else {
-        cQuality.classList.remove("hidden-control");
-        cCustomWrap.classList.toggle("hidden-control", cQuality.value !== "custom");
-        cHint.textContent = "Foizni tanlang — pastda taxminiy hajm ko‘rinadi";
+        cHint.textContent = "Tanlangan foizga qarab taxminiy hajm pastda ko‘rinadi";
         updateCompressEstimate();
       }
     }
 
-    if (cQuality && cCustomWrap && cCustomPct) {
-      cQuality.addEventListener("change", () => {
-        cCustomWrap.classList.toggle("hidden-control", cQuality.value !== "custom");
-        if (cQuality.value === "custom") cCustomPct.focus();
-        updateCompressEstimate();
-      });
-      cCustomPct.addEventListener("input", updateCompressEstimate);
-      cCustomPct.addEventListener("change", () => {
-        cCustomPct.value = String(getSelectedCompressPct());
-        updateCompressEstimate();
-      });
+    if (cQuality) {
+      cQuality.addEventListener("change", updateCompressEstimate);
     }
 
     function resetCompress() {
@@ -1069,7 +1048,7 @@
           cName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin";
           updateCompressMode(null);
           cProg.finish("Tayyor (100%)");
-          cResInfo.textContent = `${outName} · ${(cFile ? cFile.size : blob.size) ? ((blob.size / 1048576).toFixed(2) + " MB") : ""}`;
+          cResInfo.textContent = `${outName} · ${(blob.size / 1048576).toFixed(2)} MB`;
           cRes.classList.add("show");
         } else {
           throw new Error("Faqat rasm yoki PDF fayl tanlang.");
