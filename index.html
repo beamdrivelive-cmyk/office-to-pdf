@@ -182,7 +182,47 @@
       border-radius: 10px; font-size: 12.5px; outline: none;
     }
 
-    select.hidden-control { display: none; }
+    select.hidden-control, .hidden-control { display: none; }
+
+    .pct-custom-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+    }
+
+    .pct-custom-input {
+      width: 54px;
+      background: #090e1a;
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+    }
+
+    .pct-custom-input:focus { border-color: #38bdf8; }
+    .pct-unit { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .est-box {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: rgba(14, 165, 233, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 12px;
+      color: #bae6fd;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .est-box.show { display: block; }
 
     .action-btn {
       position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -380,18 +420,25 @@
               </div>
             </div>
             <button type="button" class="clear-file-btn" id="c-clear-btn">× Bekor qilish</button>
-            <div class="right-actions">
+            <div class="right-actions" id="c-quality-controls">
               <select id="c-quality" aria-label="Rasm sifati">
-                <option value="0.75">Yengil (75%)</option>
-                <option value="0.55" selected>O‘rta (55%)</option>
-                <option value="0.35">Kuchli (35%)</option>
+                <option value="75">Yengil (75%)</option>
+                <option value="55" selected>O‘rta (55%)</option>
+                <option value="35">Kuchli (35%)</option>
+                <option value="custom">Boshqa foiz...</option>
               </select>
+              <div class="pct-custom-wrap hidden-control" id="c-custom-wrap">
+                <input type="number" id="c-custom-pct" class="pct-custom-input" min="10" max="95" value="55" aria-label="Foiz qiymati" />
+                <span class="pct-unit">%</span>
+              </div>
               <button type="button" class="action-btn" id="c-btn" disabled>
                 <span class="spinner"></span>
                 <span class="btn-label">Boshlash</span>
               </button>
             </div>
           </div>
+
+          <div class="est-box" id="c-est"></div>
 
           <div class="progress-box" id="c-prog">
             <div class="progress-top">
@@ -873,43 +920,88 @@
     let cFile = null, cResult = null, cBusy = false;
     const cDrop = document.getElementById("c-drop"), cPick = document.getElementById("c-pick-btn");
     const cInput = document.getElementById("c-input"), cName = document.getElementById("c-name");
+    const cClearBtn = document.getElementById("c-clear-btn");
     const cHint = document.getElementById("c-hint"), cQuality = document.getElementById("c-quality");
+    const cCustomWrap = document.getElementById("c-custom-wrap"), cCustomPct = document.getElementById("c-custom-pct");
+    const cEst = document.getElementById("c-est");
     const cBtn = document.getElementById("c-btn"), cMsg = document.getElementById("c-msg");
     const cProg = createProgress("c"), cRes = document.getElementById("c-res");
     const cResInfo = document.getElementById("c-res-info");
 
+    function getSelectedCompressPct() {
+      let pct = cQuality.value === "custom" ? parseInt(cCustomPct.value, 10) : parseInt(cQuality.value, 10);
+      if (Number.isNaN(pct)) pct = 55;
+      return Math.max(10, Math.min(95, pct));
+    }
+
+    function updateCompressEstimate() {
+      if (!cFile || !cFile.type.startsWith("image/")) {
+        cEst.classList.remove("show");
+        cEst.textContent = "";
+        return;
+      }
+      const pct = getSelectedCompressPct();
+      const origMb = cFile.size / 1048576;
+      const factor = Math.min(0.96, Math.max(0.12, (pct / 100) * 0.85 + 0.08));
+      const estMb = origMb * factor;
+      const savedMb = Math.max(0, origMb - estMb);
+      cEst.classList.add("show");
+      cEst.textContent = `Tanlangan sifat: ${pct}% · Taxminiy yangi hajm: ~${estMb.toFixed(2)} MB (taxminan ~${savedMb.toFixed(2)} MB kamayishi mumkin; aniq hajm rasm tarkibiga bog‘liq).`;
+    }
+
     function updateCompressMode(file) {
       if (!file) {
         cQuality.classList.remove("hidden-control");
-        cHint.textContent = "Rasm tanlanganda sifat darajasi chiqadi";
+        cCustomWrap.classList.toggle("hidden-control", cQuality.value !== "custom");
+        cHint.textContent = "Rasm tanlanganda sifat foizi va taxminiy MB chiqadi";
+        cEst.classList.remove("show");
+        cEst.textContent = "";
         return;
       }
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
         cQuality.classList.add("hidden-control");
+        cCustomWrap.classList.add("hidden-control");
+        cEst.classList.remove("show");
+        cEst.textContent = "";
         cHint.textContent = "PDF uchun alohida siqish yo‘q (Ghostscript qo‘shilmaguncha obyektlar tartiblanadi)";
       } else {
         cQuality.classList.remove("hidden-control");
-        cHint.textContent = "Rasm sifati tanlangan foizga moslanadi";
+        cCustomWrap.classList.toggle("hidden-control", cQuality.value !== "custom");
+        cHint.textContent = "Foizni tanlang — pastda taxminiy hajm ko‘rinadi";
+        updateCompressEstimate();
       }
     }
 
-    const cClearBtn = document.getElementById("c-clear-btn");
+    if (cQuality && cCustomWrap && cCustomPct) {
+      cQuality.addEventListener("change", () => {
+        cCustomWrap.classList.toggle("hidden-control", cQuality.value !== "custom");
+        if (cQuality.value === "custom") cCustomPct.focus();
+        updateCompressEstimate();
+      });
+      cCustomPct.addEventListener("input", updateCompressEstimate);
+      cCustomPct.addEventListener("change", () => {
+        cCustomPct.value = String(getSelectedCompressPct());
+        updateCompressEstimate();
+      });
+    }
+
     function resetCompress() {
       if (cBusy) return;
       cFile = null; cResult = null; cInput.value = "";
       cName.textContent = "Fayl tanlanmagan"; cBtn.disabled = true;
-      cClearBtn.classList.remove("show");
+      if (cClearBtn) cClearBtn.classList.remove("show");
       updateCompressMode(null);
       cRes.classList.remove("show"); cProg.hide(); hideErr(cMsg);
     }
-    cClearBtn.addEventListener("click", resetCompress);
+
+    if (cClearBtn) cClearBtn.addEventListener("click", resetCompress);
 
     bindDrop(cDrop, cPick, cInput, () => cBusy, (files) => {
       const f = files[0];
       if (!f) return;
       cFile = f; cResult = null;
       cName.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
-      cClearBtn.classList.add("show");
+      if (cClearBtn) cClearBtn.classList.add("show");
       updateCompressMode(f);
       cBtn.disabled = false; cRes.classList.remove("show"); cProg.hide(); hideErr(cMsg);
     });
@@ -923,29 +1015,39 @@
       setSectionBusy("c", true);
       setBtnLoading(cBtn, true, "Boshlash");
       cRes.classList.remove("show"); hideErr(cMsg);
-      const q = parseFloat(cQuality.value);
+      const pct = getSelectedCompressPct();
+      const q = pct / 100;
       cProg.setPct(15, "Fayl o‘qilmoqda...");
 
       try {
         if (cFile.type.startsWith("image/")) {
           const img = await readImg(await readDataUrl(cFile));
-          cProg.setPct(55, "Oq fon va rasm sifati tayyorlanmoqda...");
+          cProg.setPct(55, `Oq fon va ${pct}% sifat tayyorlanmoqda...`);
           const canvas = drawOnWhiteCanvas(img);
           cProg.setPct(82, "Yangi fayl yig‘ilmoqda...");
           const rawBlob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
           const base = cFile.name.replace(/\.[^/.]+$/, "");
+          const origMb = cFile.size / 1048576;
+          const newMb = rawBlob.size / 1048576;
           let finalBlob = rawBlob;
-          let outName = `${base}_siqilgan.jpg`;
-          let note = `${(cFile.size / 1048576).toFixed(2)} MB → ${(rawBlob.size / 1048576).toFixed(2)} MB`;
+          let outName = `${base}_${pct}pct.jpg`;
+          let note = "";
 
           if (rawBlob.size >= cFile.size) {
             finalBlob = cFile;
             outName = cFile.name;
-            note = `Hajmi kattalashmasligi uchun asl fayl qaytarildi (${(cFile.size / 1048576).toFixed(2)} MB).`;
+            note = `Hajmi kattalashmasligi uchun asl fayl qaytarildi (${origMb.toFixed(2)} MB).`;
+          } else {
+            const savedMb = origMb - newMb;
+            const savedPct = ((savedMb / origMb) * 100).toFixed(1);
+            note = `${origMb.toFixed(2)} MB → ${newMb.toFixed(2)} MB (${savedMb.toFixed(2)} MB / ${savedPct}% kamaydi)`;
           }
 
           cResult = { blob: finalBlob, name: outName };
-          cFile = null; cInput.value = ""; cClearBtn.classList.remove("show"); cName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin"; updateCompressMode(null);
+          cFile = null; cInput.value = "";
+          if (cClearBtn) cClearBtn.classList.remove("show");
+          cName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin";
+          updateCompressMode(null);
           cProg.finish("Tayyor (100%)");
           cResInfo.textContent = `${outName} · ${note}`;
           cRes.classList.add("show");
@@ -962,8 +1064,12 @@
           const base = cFile.name.replace(/\.[^/.]+$/, "");
           const outName = `${base}_obyektlari.pdf`;
           cResult = { blob, name: outName };
+          cFile = null; cInput.value = "";
+          if (cClearBtn) cClearBtn.classList.remove("show");
+          cName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin";
+          updateCompressMode(null);
           cProg.finish("Tayyor (100%)");
-          cResInfo.textContent = `${outName} · ${(cFile.size / 1048576).toFixed(2)} MB → ${(blob.size / 1048576).toFixed(2)} MB`;
+          cResInfo.textContent = `${outName} · ${(cFile ? cFile.size : blob.size) ? ((blob.size / 1048576).toFixed(2) + " MB") : ""}`;
           cRes.classList.add("show");
         } else {
           throw new Error("Faqat rasm yoki PDF fayl tanlang.");
