@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office → PDF (1:1 Konverter)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    p { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; line-height: 1.5; }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 16px;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 18px;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+    .file-name {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #60a5fa;
+      word-break: break-all;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+    .error { color: #f87171; }
+    .success { color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Word / Excel / PPTX → PDF</h1>
+    <p>Grafiklar, jadvallar va slayd dizaynlarini buzmasdan asl ko‘rinishida PDFga aylantiring.</p>
+
+    <div class="drop-zone" id="dropZone">
+      <div>Faylni shu yerga tashlang yoki tanlash uchun bosing</div>
+      <div class="file-name" id="fileName">Qo‘llab-quvvatlanadi: .docx, .xlsx, .pptx</div>
+      <input type="file" id="fileInput" accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden />
+    </div>
+
+    <button id="convertBtn" disabled>PDFga aylantirish</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/convert";
+
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileNameEl = document.getElementById("fileName");
+    const convertBtn = document.getElementById("convertBtn");
+    const statusEl = document.getElementById("status");
+
+    let selectedFile = null;
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length) setFile(fileInput.files[0]);
+    });
+
+    function setFile(file) {
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      convertBtn.disabled = false;
+      statusEl.textContent = "";
+      statusEl.className = "status";
+    }
+
+    convertBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+
+      convertBtn.disabled = true;
+      statusEl.className = "status";
+      statusEl.textContent = "Aylantirilmoqda... (grafiklar ko‘p bo‘lsa biroz kutishingiz mumkin)";
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: formData });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Serverda xatolik yuz berdi.");
+        }
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = selectedFile.name.replace(/\.[^.]+$/, "") + ".pdf";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        statusEl.className = "status success";
+        statusEl.textContent = "Tayyor! PDF yuklab olindi.";
+      } catch (err) {
+        statusEl.className = "status error";
+        statusEl.textContent = "Xato: " + err.message;
+      } finally {
+        convertBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
