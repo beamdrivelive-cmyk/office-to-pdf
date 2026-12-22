@@ -29,7 +29,7 @@
         radial-gradient(circle at 86% 24%, rgba(6, 182, 212, 0.1), transparent 38%),
         var(--bg);
       color: var(--text);
-      padding: 28px 18px 64px;
+      padding: 24px 14px 56px;
       overflow-x: hidden;
     }
 
@@ -73,8 +73,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
     .brand { display: flex; align-items: center; gap: 11px; }
@@ -83,11 +83,11 @@
       width: 38px; height: 38px; border-radius: 11px;
       background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
       display: grid; place-items: center;
-      font-weight: 800; color: #050b14; font-size: 17px;
+      font-weight: 800; color: #050b14; font-size: 17px; flex-shrink: 0;
     }
 
     .brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 12.5px; color: var(--muted); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
 
     .pill {
       font-size: 12px; color: #cbd5e1;
@@ -106,21 +106,21 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 26px;
+      padding: 24px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     .tab-pane { display: none; animation: appear 0.22s ease both; }
     .tab-pane.active { display: block; }
 
-    .pane-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; }
-    .pane-desc { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .pane-title { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; }
+    .pane-desc { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.45; }
 
     .drop {
       border: 1.5px dashed rgba(148, 163, 184, 0.24);
       background: var(--surface-2);
       border-radius: 16px;
-      padding: 36px 20px;
+      padding: 30px 18px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -132,15 +132,15 @@
       box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
     }
 
-    .drop-icon-svg { width: 44px; height: 44px; margin: 0 auto 12px; display: block; }
-    .drop-main { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
-    .drop-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
+    .drop-icon-svg { width: 42px; height: 42px; margin: 0 auto 10px; display: block; }
+    .drop-main { font-size: 15.5px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+    .drop-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
 
     .pick-btn {
-      display: inline-flex; align-items: center; gap: 7px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       background: var(--surface-3); color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 8px 14px; border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 9px 15px; border-radius: 10px;
       font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
 
@@ -148,13 +148,13 @@
     input[type="file"] { display: none; }
 
     .bottom-strip {
-      margin-top: 18px;
-      padding: 14px 16px;
+      margin-top: 16px;
+      padding: 14px;
       border-radius: 14px;
-      background: rgba(18, 25, 43, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(18, 25, 43, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
       display: flex; align-items: center; justify-content: space-between;
-      gap: 14px; flex-wrap: wrap;
+      gap: 12px; flex-wrap: wrap;
     }
 
     .file-summary { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
@@ -165,7 +165,7 @@
       display: grid; place-items: center; color: var(--muted); flex-shrink: 0; font-size: 15px;
     }
 
-    .file-text-wrap { min-width: 0; }
+    .file-text-wrap { min-width: 0; flex: 1; }
     .file-name { font-size: 13px; font-weight: 600; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .file-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
@@ -179,7 +179,7 @@
 
     .action-btn {
       position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 11px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;
+      padding: 11px 18px; border-radius: 11px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;
       background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
                   linear-gradient(135deg, #6366f1, #22d3ee) border-box;
       border: 1.5px solid transparent;
@@ -215,7 +215,7 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 15px; padding: 14px 16px; color: var(--text);
       cursor: pointer; display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; transition: all 0.2s ease;
+      gap: 10px; transition: all 0.2s ease;
     }
 
     .menu-card:hover { background: var(--surface-2); border-color: rgba(148, 163, 184, 0.28); }
@@ -227,7 +227,7 @@
       box-shadow: 0 0 24px rgba(56, 189, 248, 0.16);
     }
 
-    .menu-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
 
     .menu-ico {
       width: 34px; height: 34px; border-radius: 10px;
@@ -236,33 +236,33 @@
     }
 
     .menu-card.active .menu-ico { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
-    .menu-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .menu-title { font-size: 14px; font-weight: 700; color: #f1f5f9; }
-    .menu-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
-    .menu-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+    .menu-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .menu-title { font-size: 13.5px; font-weight: 700; color: #f1f5f9; }
+    .menu-badge { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 6px; background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .menu-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 205px; }
 
     .radio-dot {
-      width: 18px; height: 18px; border-radius: 50%;
+      width: 17px; height: 17px; border-radius: 50%;
       border: 1.5px solid rgba(148, 163, 184, 0.35);
       display: grid; place-items: center; flex-shrink: 0;
     }
 
     .menu-card.active .radio-dot { border-color: #38bdf8; }
-    .menu-card.active .radio-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; }
+    .menu-card.active .radio-dot::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; }
 
     .progress-box {
-      margin-top: 16px; padding: 14px 16px; border-radius: 13px;
+      margin-top: 14px; padding: 13px 15px; border-radius: 13px;
       background: var(--surface-2); border: 1px solid var(--border); display: none;
     }
 
     .progress-box.show { display: block; animation: appear 0.2s ease both; }
-    .progress-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; margin-bottom: 8px; color: #e2e8f0; }
-    .progress-pct { font-weight: 700; color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .progress-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; margin-bottom: 8px; color: #e2e8f0; gap: 8px; }
+    .progress-pct { font-weight: 700; color: #38bdf8; font-variant-numeric: tabular-nums; flex-shrink: 0; }
     .progress-track { width: 100%; height: 9px; border-radius: 999px; background: #070b14; overflow: hidden; }
     .progress-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-a), var(--accent-b)); transition: width 0.22s ease; }
 
     .result-box {
-      margin-top: 16px; padding: 16px 18px; border-radius: 14px;
+      margin-top: 14px; padding: 15px 16px; border-radius: 14px;
       background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(16, 185, 129, 0.35); display: none;
     }
 
@@ -271,31 +271,119 @@
     .result-info { font-size: 12.5px; color: #d1fae5; margin-bottom: 12px; word-break: break-word; }
     .result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-    .msg { margin-top: 14px; padding: 12px 15px; border-radius: 12px; font-size: 13px; display: none; }
+    .msg { margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 12.5px; display: none; line-height: 1.45; }
     .msg.show { display: block; }
     .msg.err { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); color: #fecdd3; }
 
-    .steps-grid { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .step-box { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 15px 16px; }
-    .step-num { font-size: 11px; font-weight: 700; color: #38bdf8; margin-bottom: 4px; }
-    .step-t { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .steps-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .step-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px; }
+    .step-num { font-size: 11px; font-weight: 700; color: #38bdf8; margin-bottom: 3px; }
+    .step-t { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
     .step-d { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
     .privacy-note {
-      margin-top: 14px; padding: 13px 16px; border-radius: 13px;
+      margin-top: 12px; padding: 12px 14px; border-radius: 13px;
       background: rgba(13, 18, 32, 0.8); border: 1px solid var(--border);
-      font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5;
+      font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.5;
     }
 
+    /* Telefon va planshet uchun qulay 2x2 menyu va toza joylashuv */
     @media (max-width: 900px) {
-      .workspace { grid-template-columns: 1fr; }
-      .menu-sub { max-width: none; white-space: normal; }
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .main-card {
+        order: 2;
+        padding: 18px 15px;
+        border-radius: 16px;
+      }
+
+      .side-menu {
+        order: 1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .menu-card {
+        padding: 11px 12px;
+        border-radius: 13px;
+        align-items: flex-start;
+      }
+
+      .menu-left {
+        gap: 8px;
+      }
+
+      .menu-ico {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+
+      .menu-title {
+        font-size: 12.5px;
+      }
+
+      .menu-badge {
+        font-size: 9px;
+        padding: 1px 5px;
+      }
+
+      .menu-sub {
+        display: none;
+      }
+
+      .radio-dot {
+        width: 15px;
+        height: 15px;
+        margin-top: 2px;
+      }
+
+      .pane-title {
+        font-size: 18px;
+      }
+
+      .drop {
+        padding: 24px 14px;
+      }
+
+      .drop-main {
+        font-size: 14px;
+      }
     }
 
-    @media (max-width: 700px) {
-      .steps-grid { grid-template-columns: 1fr; }
-      .bottom-strip { flex-direction: column; align-items: stretch; }
-      .right-actions, .action-btn { width: 100%; }
+    @media (max-width: 600px) {
+      body {
+        padding: 16px 12px 44px;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .bottom-strip {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+      }
+
+      .right-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .right-actions select,
+      .right-actions .action-btn,
+      .result-actions .action-btn,
+      .result-actions .btn-ghost {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -543,7 +631,7 @@
             <div>
               <div class="menu-title-row">
                 <span class="menu-title">1. Zichlash</span>
-                <span class="menu-badge">Eng ko‘p izlanadi</span>
+                <span class="menu-badge">Top</span>
               </div>
               <div class="menu-sub">Odatda bir necha soniya oladi...</div>
             </div>
@@ -615,18 +703,18 @@
 
     (function initSnow() {
       const layer = document.getElementById("snow-layer");
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 24; i++) {
         const f = document.createElement("div");
         f.className = "flake";
         const size = 2 + Math.random() * 3;
         const left = Math.random() * 100;
         const duration = 10 + Math.random() * 11;
         const delay = -(Math.random() * duration);
-        const drift = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 18);
+        const drift = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 16);
         f.style.width = `${size}px`;
         f.style.height = `${size}px`;
         f.style.left = `${left}%`;
-        f.style.opacity = `${0.22 + Math.random() * 0.42}`;
+        f.style.opacity = `${0.2 + Math.random() * 0.38}`;
         f.style.animationDuration = `${duration}s`;
         f.style.animationDelay = `${delay}s`;
         f.style.setProperty("--drift", `${drift}px`);
