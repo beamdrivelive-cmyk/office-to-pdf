@@ -695,6 +695,7 @@
 
   <script>
     const CONVERT_URL = "https://office-to-pdf-ds37.onrender.com/convert";
+    const COMPRESS_PDF_URL = "https://office-to-pdf-ds37.onrender.com/compress-pdf";
     const MAX_BYTES = 20 * 1024 * 1024;
     let busyCount = 0;
 
@@ -911,7 +912,7 @@
       });
     }
 
-    // 1. Rasmni siqish / PDF obyektlarini ixchamlashtirish
+    // 1. Rasm va PDF siqish (Rasm: brauzerda · PDF: Ghostscript backend)
     let cFile = null, cResult = null, cBusy = false;
     const cDrop = document.getElementById("c-drop"), cPick = document.getElementById("c-pick-btn");
     const cInput = document.getElementById("c-input"), cName = document.getElementById("c-name");
@@ -928,7 +929,7 @@
     }
 
     function estimateMbForPct(origMb, pct) {
-      const factor = Math.min(0.95, Math.max(0.12, (pct / 100) * 0.85 + 0.08));
+      const factor = pct === 75 ? 0.72 : (pct === 55 ? 0.48 : 0.32);
       return origMb * factor;
     }
 
@@ -941,20 +942,6 @@
 
       const origMb = cFile.size / 1048576;
       const isPdf = cFile.type === "application/pdf" || cFile.name.toLowerCase().endsWith(".pdf");
-
-      if (isPdf) {
-        const curPct = getSelectedCompressPct();
-        cEst.classList.add("show");
-        cEst.textContent = `PDF hajmi: ${origMb.toFixed(2)} MB · Tanlangan ${curPct}% darajasi PDF’ni siqmaydi (Ghostscript qo‘shilmaguncha faqat obyektlar tartiblanadi; aniq foizli siqish uchun Ghostscript kerak).`;
-        return;
-      }
-
-      if (!cFile.type.startsWith("image/")) {
-        cEst.classList.remove("show");
-        cEst.textContent = "";
-        return;
-      }
-
       const mb75 = estimateMbForPct(origMb, 75).toFixed(2);
       const mb55 = estimateMbForPct(origMb, 55).toFixed(2);
       const mb35 = estimateMbForPct(origMb, 35).toFixed(2);
@@ -963,7 +950,11 @@
       const savedMb = Math.max(0, origMb - parseFloat(curMb)).toFixed(2);
 
       cEst.classList.add("show");
-      cEst.textContent = `Taxminiy hajm (${origMb.toFixed(2)} MB dan): 75% da ~${mb75} MB · 55% da ~${mb55} MB · 35% da ~${mb35} MB | Tanlangan ${curPct}%: ~${curMb} MB (~${savedMb} MB tejaladi; aniq hajm rasm tarkibiga bog‘liq).`;
+      if (isPdf) {
+        cEst.textContent = `PDF taxminiy hajm (${origMb.toFixed(2)} MB dan · Ghostscript): 75% da ~${mb75} MB · 55% da ~${mb55} MB · 35% da ~${mb35} MB | Tanlangan ${curPct}%: ~${curMb} MB (~${savedMb} MB kamayishi mumkin).`;
+      } else {
+        cEst.textContent = `Rasm taxminiy hajm (${origMb.toFixed(2)} MB dan): 75% da ~${mb75} MB · 55% da ~${mb55} MB · 35% da ~${mb35} MB | Tanlangan ${curPct}%: ~${curMb} MB (~${savedMb} MB kamayishi mumkin).`;
+      }
     }
 
     function updateCompressMode(file) {
@@ -975,7 +966,7 @@
         return;
       }
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        cHint.textContent = "PDF tanlandi — pastda hajm va Ghostscript izohi ko‘rsatilgan";
+        cHint.textContent = "PDF serverdagi Ghostscript orqali tanlangan foizga mos siqiladi";
       } else {
         cHint.textContent = "Rasm hajmiga qarab 75%, 55% va 35% uchun taxminiy MB pastda ko‘rsatilgan";
       }
@@ -1000,6 +991,15 @@
     bindDrop(cDrop, cPick, cInput, () => cBusy, (files) => {
       const f = files[0];
       if (!f) return;
+      if (f.size > MAX_BYTES) {
+        cFile = null; cResult = null; cBtn.disabled = true;
+        if (cClearBtn) cClearBtn.classList.add("show");
+        cName.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
+        cEst.classList.remove("show");
+        cRes.classList.remove("show"); cProg.hide();
+        showErr(cMsg, "Fayl hajmi 20 MB dan oshmasligi kerak.");
+        return;
+      }
       cFile = f; cResult = null;
       cName.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
       if (cClearBtn) cClearBtn.classList.add("show");
@@ -1010,33 +1010,70 @@
     document.getElementById("c-dl-btn").addEventListener("click", () => cResult && saveBlob(cResult.blob, cResult.name));
     document.getElementById("c-reset-btn").addEventListener("click", resetCompress);
 
+    function compressPdfViaServer(pdfFile, pct) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", COMPRESS_PDF_URL, true);
+        xhr.responseType = "blob";
+        xhr.timeout = 120000;
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) {
+            const upPct = Math.max(10, Math.min(55, Math.round((e.loaded / e.total) * 55)));
+            cProg.setPct(upPct, `PDF serverga yuborilmoqda (${upPct}%)...`);
+          }
+        };
+
+        xhr.upload.onload = () => cProg.setPct(65, `Ghostscript ${pct}% rejimida siqmoqda...`);
+
+        xhr.onload = async () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(xhr.response);
+          } else {
+            const detail = await parseErrorBlob(xhr.response, xhr.status);
+            reject(new Error(detail));
+          }
+        };
+
+        xhr.ontimeout = () => reject(new Error("Server javob berish vaqti tugadi."));
+        xhr.onerror = () => reject(new Error("Tarmoq xatoligi: PDF siqish serveriga ulanib bo‘lmadi."));
+
+        const fd = new FormData();
+        fd.append("file", pdfFile);
+        fd.append("level", String(pct));
+        xhr.send(fd);
+      });
+    }
+
     cBtn.addEventListener("click", async () => {
       if (!cFile || cBusy) return;
+      const activeFile = cFile;
       cBusy = true;
       setSectionBusy("c", true);
       setBtnLoading(cBtn, true, "Boshlash");
       cRes.classList.remove("show"); hideErr(cMsg);
       const pct = getSelectedCompressPct();
       const q = pct / 100;
-      cProg.setPct(15, "Fayl o‘qilmoqda...");
+      cProg.setPct(12, "Fayl tayyorlanmoqda...");
 
       try {
-        if (cFile.type.startsWith("image/")) {
-          const img = await readImg(await readDataUrl(cFile));
+        const origMb = activeFile.size / 1048576;
+        const base = activeFile.name.replace(/\.[^/.]+$/, "");
+
+        if (activeFile.type.startsWith("image/")) {
+          const img = await readImg(await readDataUrl(activeFile));
           cProg.setPct(55, `Oq fon va ${pct}% sifat tayyorlanmoqda...`);
           const canvas = drawOnWhiteCanvas(img);
           cProg.setPct(82, "Yangi fayl yig‘ilmoqda...");
           const rawBlob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
-          const base = cFile.name.replace(/\.[^/.]+$/, "");
-          const origMb = cFile.size / 1048576;
           const newMb = rawBlob.size / 1048576;
           let finalBlob = rawBlob;
           let outName = `${base}_${pct}pct.jpg`;
           let note = "";
 
-          if (rawBlob.size >= cFile.size) {
-            finalBlob = cFile;
-            outName = cFile.name;
+          if (rawBlob.size >= activeFile.size) {
+            finalBlob = activeFile;
+            outName = activeFile.name;
             note = `Hajmi kattalashmasligi uchun asl fayl qaytarildi (${origMb.toFixed(2)} MB).`;
           } else {
             const savedMb = origMb - newMb;
@@ -1052,25 +1089,27 @@
           cProg.finish("Tayyor (100%)");
           cResInfo.textContent = `${outName} · ${note}`;
           cRes.classList.add("show");
-        } else if (cFile.type === "application/pdf" || cFile.name.toLowerCase().endsWith(".pdf")) {
-          const { PDFDocument } = PDFLib;
-          const src = await loadUnencryptedPdf(await cFile.arrayBuffer());
-          cProg.setPct(50, "PDF sahifalari ko‘chirilmoqda...");
-          const out = await PDFDocument.create();
-          const pages = await out.copyPages(src, src.getPageIndices());
-          pages.forEach((p) => out.addPage(p));
-          cProg.setPct(85, "PDF obyektlari tartiblanmoqda...");
-          const bytes = await out.save({ useObjectStreams: true });
-          const blob = new Blob([bytes], { type: "application/pdf" });
-          const base = cFile.name.replace(/\.[^/.]+$/, "");
-          const outName = `${base}_obyektlari.pdf`;
-          cResult = { blob, name: outName };
+        } else if (activeFile.type === "application/pdf" || activeFile.name.toLowerCase().endsWith(".pdf")) {
+          const outBlob = await compressPdfViaServer(activeFile, pct);
+          const newMb = outBlob.size / 1048576;
+          const outName = `${base}_siqilgan.pdf`;
+          let note = "";
+
+          if (outBlob.size >= activeFile.size) {
+            note = `${origMb.toFixed(2)} MB → ${newMb.toFixed(2)} MB (fayl allaqachon ixcham yoki matnli PDF)`;
+          } else {
+            const savedMb = origMb - newMb;
+            const savedPct = ((savedMb / origMb) * 100).toFixed(1);
+            note = `${origMb.toFixed(2)} MB → ${newMb.toFixed(2)} MB (${savedMb.toFixed(2)} MB / ${savedPct}% kamaydi)`;
+          }
+
+          cResult = { blob: outBlob, name: outName };
           cFile = null; cInput.value = "";
           if (cClearBtn) cClearBtn.classList.remove("show");
           cName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin";
           updateCompressMode(null);
           cProg.finish("Tayyor (100%)");
-          cResInfo.textContent = `${outName} · ${(blob.size / 1048576).toFixed(2)} MB`;
+          cResInfo.textContent = `${outName} · ${note}`;
           cRes.classList.add("show");
         } else {
           throw new Error("Faqat rasm yoki PDF fayl tanlang.");

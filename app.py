@@ -119,3 +119,77 @@ def convert_to_pdf(request: Request, file: UploadFile = File(...)):
     except Exception as exc:
         cleanup_dir(temp_dir)
         raise HTTPException(status_code=500, detail=f"Konvertatsiya xatoligi: {str(exc)}")
+
+
+import subprocess
+import tempfile
+from fastapi import File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+
+GS_PROFILES = {
+    75: ("/ebook", 150),
+    55: ("/ebook", 115),
+    35: ("/screen", 90),
+}
+
+@app.post("/compress-pdf")
+async def compress_pdf_endpoint(
+    file: UploadFile = File(...),
+    level: int = Form(55),
+):
+    filename = Path(file.filename or "document.pdf").name
+    if not filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=415, detail="Faqat .pdf fayl yuborilishi mumkin.")
+
+    content = await file.read()
+    max_limit = globals().get("MAX_BYTES", 20 * 1024 * 1024)
+    if not content or len(content) > max_limit:
+        raise HTTPException(status_code=400, detail="Fayl bo‘sh yoki 20 MB limitdan katta.")
+
+    pct = level if level in GS_PROFILES else 55
+    pdf_settings, dpi = GS_PROFILES[pct]
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        in_pdf = tmp_path / "input.pdf"
+        out_pdf = tmp_path / "compressed.pdf"
+        in_pdf.write_bytes(content)
+
+        cmd = [
+            "gs",
+            "-sDEVICE=pdfwrite",
+            "-dCompatibilityLevel=1.4",
+            f"-dPDFSETTINGS={pdf_settings}",
+            "-dDownsampleColorImages=true",
+            f"-dColorImageResolution={dpi}",
+            "-dDownsampleGrayImages=true",
+            f"-dGrayImageResolution={dpi}",
+            "-dDownsampleMonoImages=true",
+            f"-dMonoImageResolution={dpi}",
+            "-dNOPAUSE",
+            "-dQUIET",
+            "-dBATCH",
+            f"-sOutputFile={out_pdf}",
+            str(in_pdf),
+        ]
+
+        try:
+            subprocess.run(cmd, check=True, timeout=90)
+        except subprocess.TimeoutExpired:
+            raise HTTPException(status_code=504, detail="PDF siqish vaqti tugadi.")
+        except subprocess.CalledProcessError:
+            raise HTTPException(status_code=422, detail="PDF faylni siqib bo‘lmadi (parolli yoki buzilgan bo‘lishi mumkin).")
+
+        if not out_pdf.exists():
+            raise HTTPException(status_code=500, detail="Siqilgan PDF yaratilmadi.")
+
+        final_bytes = out_pdf.read_bytes()
+        result_file = tmp_path / f"{Path(filename).stem}_siqilgan.pdf"
+        # Agar siqilgan fayl kattalashib ketsa, asl faylni qaytaramiz
+        result_file.write_bytes(final_bytes if len(final_bytes) < len(content) else content)
+
+        return FileResponse(
+            path=str(result_file),
+            media_type="application/pdf",
+            filename=result_file.name,
+        )
