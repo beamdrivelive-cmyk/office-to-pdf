@@ -132,6 +132,11 @@
       box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
     }
 
+    .drop.locked, .pick-btn.locked, .menu-card.locked {
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
     .drop-icon-svg { width: 42px; height: 42px; margin: 0 auto 10px; display: block; }
     .drop-main { font-size: 15.5px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
     .drop-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
@@ -167,7 +172,7 @@
 
     .file-text-wrap { min-width: 0; flex: 1; }
     .file-name { font-size: 13px; font-weight: 600; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .file-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .file-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
 
     .right-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
@@ -176,6 +181,8 @@
       border: 1px solid var(--border); padding: 9px 11px;
       border-radius: 10px; font-size: 12.5px; outline: none;
     }
+
+    select.hidden-control { display: none; }
 
     .action-btn {
       position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -196,7 +203,8 @@
       border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
-    .btn-ghost:hover { background: #202b47; }
+    .btn-ghost:hover:not(:disabled) { background: #202b47; }
+    .btn-ghost:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .spinner {
       width: 15px; height: 15px;
@@ -287,103 +295,28 @@
       font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.5;
     }
 
-    /* Telefon va planshet uchun qulay 2x2 menyu va toza joylashuv */
     @media (max-width: 900px) {
-      .workspace {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-
-      .main-card {
-        order: 2;
-        padding: 18px 15px;
-        border-radius: 16px;
-      }
-
-      .side-menu {
-        order: 1;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
-      }
-
-      .menu-card {
-        padding: 11px 12px;
-        border-radius: 13px;
-        align-items: flex-start;
-      }
-
-      .menu-left {
-        gap: 8px;
-      }
-
-      .menu-ico {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        font-size: 13px;
-      }
-
-      .menu-title {
-        font-size: 12.5px;
-      }
-
-      .menu-badge {
-        font-size: 9px;
-        padding: 1px 5px;
-      }
-
-      .menu-sub {
-        display: none;
-      }
-
-      .radio-dot {
-        width: 15px;
-        height: 15px;
-        margin-top: 2px;
-      }
-
-      .pane-title {
-        font-size: 18px;
-      }
-
-      .drop {
-        padding: 24px 14px;
-      }
-
-      .drop-main {
-        font-size: 14px;
-      }
+      .workspace { grid-template-columns: 1fr; gap: 14px; }
+      .main-card { order: 2; padding: 18px 15px; border-radius: 16px; }
+      .side-menu { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .menu-card { padding: 11px 12px; border-radius: 13px; align-items: flex-start; }
+      .menu-left { gap: 8px; }
+      .menu-ico { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
+      .menu-title { font-size: 12.5px; }
+      .menu-badge { font-size: 9px; padding: 1px 5px; }
+      .menu-sub { display: none; }
+      .radio-dot { width: 15px; height: 15px; margin-top: 2px; }
+      .pane-title { font-size: 18px; }
+      .drop { padding: 24px 14px; }
+      .drop-main { font-size: 14px; }
     }
 
     @media (max-width: 600px) {
-      body {
-        padding: 16px 12px 44px;
-      }
-
-      .steps-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-
-      .bottom-strip {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 12px;
-      }
-
-      .right-actions {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .right-actions select,
-      .right-actions .action-btn,
-      .result-actions .action-btn,
-      .result-actions .btn-ghost {
-        width: 100%;
-      }
+      body { padding: 16px 12px 44px; }
+      .steps-grid { grid-template-columns: 1fr; gap: 10px; }
+      .bottom-strip { flex-direction: column; align-items: stretch; padding: 12px; }
+      .right-actions { width: 100%; flex-direction: column; align-items: stretch; }
+      .right-actions select, .right-actions .action-btn, .result-actions .action-btn, .result-actions .btn-ghost { width: 100%; }
     }
   </style>
 </head>
@@ -406,8 +339,8 @@
       <div class="main-card">
         <!-- 1. ZICHLASH -->
         <div class="tab-pane active" id="pane-compress">
-          <div class="pane-title">Faylni zichlash (Siqish)</div>
-          <div class="pane-desc">Odatda bir necha soniya oladi. Rasm sifati moslanadi; PDF fayllarda esa sahifa obyektlari ixchamlanadi.</div>
+          <div class="pane-title">Rasmni siqish / PDF obyektlarini ixchamlashtirish</div>
+          <div class="pane-desc">Rasmlarda sifat foizi moslanadi; PDF fayllarda esa (Ghostscript qo‘shilmaguncha) faqat sahifa obyektlari ixchamlanadi.</div>
 
           <div class="drop" id="c-drop">
             <svg class="drop-icon-svg" viewBox="0 0 48 48" fill="none">
@@ -426,18 +359,18 @@
               <div class="file-thumb">🗜️</div>
               <div class="file-text-wrap">
                 <div class="file-name" id="c-name">Fayl tanlanmagan</div>
-                <div class="file-sub">Odatda bir necha soniya oladi</div>
+                <div class="file-sub" id="c-hint">Rasm tanlanganda sifat darajasi chiqadi</div>
               </div>
             </div>
             <div class="right-actions">
-              <select id="c-quality" aria-label="Siqish darajasi">
+              <select id="c-quality" aria-label="Rasm sifati">
                 <option value="0.75">Yengil (75%)</option>
                 <option value="0.55" selected>O‘rta (55%)</option>
                 <option value="0.35">Kuchli (35%)</option>
               </select>
               <button type="button" class="action-btn" id="c-btn" disabled>
                 <span class="spinner"></span>
-                <span class="btn-label">Zichlash</span>
+                <span class="btn-label">Boshlash</span>
               </button>
             </div>
           </div>
@@ -541,7 +474,7 @@
               <div class="file-thumb">📄</div>
               <div class="file-text-wrap">
                 <div class="file-name" id="o-name">Fayl tanlanmagan</div>
-                <div class="file-sub">Odatda bir necha soniya oladi</div>
+                <div class="file-sub">Jarayon tugaguncha boshqa fayl tanlanmaydi</div>
               </div>
             </div>
             <div class="right-actions">
@@ -633,7 +566,7 @@
                 <span class="menu-title">1. Zichlash</span>
                 <span class="menu-badge">Top</span>
               </div>
-              <div class="menu-sub">Odatda bir necha soniya oladi...</div>
+              <div class="menu-sub">Rasm siqish va PDF obyektlari</div>
             </div>
           </div>
           <div class="radio-dot"></div>
@@ -700,6 +633,37 @@
   <script>
     const CONVERT_URL = "https://office-to-pdf-ds37.onrender.com/convert";
     const MAX_BYTES = 20 * 1024 * 1024;
+    let busyCount = 0;
+
+    function syncGlobalBusy() {
+      const locked = busyCount > 0;
+      document.querySelectorAll(".menu-card").forEach((c) => {
+        c.classList.toggle("locked", locked);
+        c.disabled = locked;
+      });
+    }
+
+    function setSectionBusy(prefix, isBusy) {
+      const drop = document.getElementById(`${prefix}-drop`);
+      const pick = document.getElementById(`${prefix}-pick-btn`);
+      const inp = document.getElementById(`${prefix}-input`);
+      const resetBtn = document.getElementById(`${prefix}-reset-btn`);
+
+      if (drop) drop.classList.toggle("locked", isBusy);
+      if (pick) {
+        pick.classList.toggle("locked", isBusy);
+        pick.disabled = isBusy;
+      }
+      if (inp) inp.disabled = isBusy;
+      if (resetBtn) resetBtn.disabled = isBusy;
+
+      if (isBusy) {
+        busyCount += 1;
+      } else {
+        busyCount = Math.max(0, busyCount - 1);
+      }
+      syncGlobalBusy();
+    }
 
     (function initSnow() {
       const layer = document.getElementById("snow-layer");
@@ -724,6 +688,7 @@
 
     document.querySelectorAll(".menu-card").forEach((card) => {
       card.addEventListener("click", () => {
+        if (busyCount > 0) return;
         document.querySelectorAll(".menu-card").forEach((c) => c.classList.remove("active"));
         document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
         card.classList.add("active");
@@ -780,22 +745,40 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    function bindDrop(dropEl, pickBtn, inputEl, cb) {
-      dropEl.addEventListener("click", (e) => { if (e.target !== pickBtn) inputEl.click(); });
-      pickBtn.addEventListener("click", (e) => { e.stopPropagation(); inputEl.click(); });
+    function bindDrop(dropEl, pickBtn, inputEl, isLockedFn, cb) {
+      dropEl.addEventListener("click", (e) => {
+        if (isLockedFn && isLockedFn()) return;
+        if (e.target !== pickBtn) inputEl.click();
+      });
+      pickBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isLockedFn && isLockedFn()) return;
+        inputEl.click();
+      });
       ["dragenter", "dragover"].forEach((ev) => {
-        dropEl.addEventListener(ev, (e) => { e.preventDefault(); dropEl.classList.add("over"); });
+        dropEl.addEventListener(ev, (e) => {
+          e.preventDefault();
+          if (isLockedFn && isLockedFn()) return;
+          dropEl.classList.add("over");
+        });
       });
       ["dragleave", "drop"].forEach((ev) => {
-        dropEl.addEventListener(ev, (e) => { e.preventDefault(); dropEl.classList.remove("over"); });
+        dropEl.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropEl.classList.remove("over");
+        });
       });
       dropEl.addEventListener("drop", (e) => {
+        if (isLockedFn && isLockedFn()) return;
         if (e.dataTransfer.files.length) {
           inputEl.files = e.dataTransfer.files;
           cb(Array.from(e.dataTransfer.files));
         }
       });
-      inputEl.addEventListener("change", () => cb(Array.from(inputEl.files || [])));
+      inputEl.addEventListener("change", () => {
+        if (isLockedFn && isLockedFn()) return;
+        cb(Array.from(inputEl.files || []));
+      });
     }
 
     function readDataUrl(file) {
@@ -859,25 +842,44 @@
       });
     }
 
-    // 1. Zichlash
-    let cFile = null, cResult = null;
+    // 1. Rasmni siqish / PDF obyektlarini ixchamlashtirish
+    let cFile = null, cResult = null, cBusy = false;
     const cDrop = document.getElementById("c-drop"), cPick = document.getElementById("c-pick-btn");
     const cInput = document.getElementById("c-input"), cName = document.getElementById("c-name");
+    const cHint = document.getElementById("c-hint"), cQuality = document.getElementById("c-quality");
     const cBtn = document.getElementById("c-btn"), cMsg = document.getElementById("c-msg");
     const cProg = createProgress("c"), cRes = document.getElementById("c-res");
     const cResInfo = document.getElementById("c-res-info");
 
+    function updateCompressMode(file) {
+      if (!file) {
+        cQuality.classList.remove("hidden-control");
+        cHint.textContent = "Rasm tanlanganda sifat darajasi chiqadi";
+        return;
+      }
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        cQuality.classList.add("hidden-control");
+        cHint.textContent = "PDF uchun alohida siqish yo‘q (Ghostscript qo‘shilmaguncha obyektlar tartiblanadi)";
+      } else {
+        cQuality.classList.remove("hidden-control");
+        cHint.textContent = "Rasm sifati tanlangan foizga moslanadi";
+      }
+    }
+
     function resetCompress() {
+      if (cBusy) return;
       cFile = null; cResult = null; cInput.value = "";
       cName.textContent = "Fayl tanlanmagan"; cBtn.disabled = true;
+      updateCompressMode(null);
       cRes.classList.remove("show"); cProg.hide(); hideErr(cMsg);
     }
 
-    bindDrop(cDrop, cPick, cInput, (files) => {
+    bindDrop(cDrop, cPick, cInput, () => cBusy, (files) => {
       const f = files[0];
       if (!f) return;
       cFile = f; cResult = null;
       cName.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
+      updateCompressMode(f);
       cBtn.disabled = false; cRes.classList.remove("show"); cProg.hide(); hideErr(cMsg);
     });
 
@@ -885,10 +887,12 @@
     document.getElementById("c-reset-btn").addEventListener("click", resetCompress);
 
     cBtn.addEventListener("click", async () => {
-      if (!cFile) return;
-      setBtnLoading(cBtn, true, "Zichlash");
+      if (!cFile || cBusy) return;
+      cBusy = true;
+      setSectionBusy("c", true);
+      setBtnLoading(cBtn, true, "Boshlash");
       cRes.classList.remove("show"); hideErr(cMsg);
-      const q = parseFloat(document.getElementById("c-quality").value);
+      const q = parseFloat(cQuality.value);
       cProg.setPct(15, "Fayl o‘qilmoqda...");
 
       try {
@@ -900,31 +904,31 @@
           const rawBlob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
           const base = cFile.name.replace(/\.[^/.]+$/, "");
           let finalBlob = rawBlob;
-          let outName = `${base}_zichlangan.jpg`;
+          let outName = `${base}_siqilgan.jpg`;
           let note = `${(cFile.size / 1048576).toFixed(2)} MB → ${(rawBlob.size / 1048576).toFixed(2)} MB`;
 
           if (rawBlob.size >= cFile.size) {
             finalBlob = cFile;
             outName = cFile.name;
-            note = `Fayl hajmi allaqachon ixcham (${(cFile.size / 1048576).toFixed(2)} MB), asl fayl saqlandi.`;
+            note = `Hajmi kattalashmasligi uchun asl fayl qaytarildi (${(cFile.size / 1048576).toFixed(2)} MB).`;
           }
 
           cResult = { blob: finalBlob, name: outName };
           cProg.finish("Tayyor (100%)");
           cResInfo.textContent = `${outName} · ${note}`;
           cRes.classList.add("show");
-        } else if (cFile.type === "application/pdf") {
+        } else if (cFile.type === "application/pdf" || cFile.name.toLowerCase().endsWith(".pdf")) {
           const { PDFDocument } = PDFLib;
           const src = await loadUnencryptedPdf(await cFile.arrayBuffer());
           cProg.setPct(50, "PDF sahifalari ko‘chirilmoqda...");
           const out = await PDFDocument.create();
           const pages = await out.copyPages(src, src.getPageIndices());
           pages.forEach((p) => out.addPage(p));
-          cProg.setPct(85, "Struktura ixchamlanmoqda...");
+          cProg.setPct(85, "PDF obyektlari tartiblanmoqda...");
           const bytes = await out.save({ useObjectStreams: true });
           const blob = new Blob([bytes], { type: "application/pdf" });
           const base = cFile.name.replace(/\.[^/.]+$/, "");
-          const outName = `${base}_optimallangan.pdf`;
+          const outName = `${base}_obyektlari.pdf`;
           cResult = { blob, name: outName };
           cProg.finish("Tayyor (100%)");
           cResInfo.textContent = `${outName} · ${(cFile.size / 1048576).toFixed(2)} MB → ${(blob.size / 1048576).toFixed(2)} MB`;
@@ -935,12 +939,14 @@
       } catch (e) {
         cProg.hide(); showErr(cMsg, `Xatolik: ${e.message}`);
       } finally {
-        setBtnLoading(cBtn, false, "Zichlash");
+        cBusy = false;
+        setSectionBusy("c", false);
+        setBtnLoading(cBtn, false, "Boshlash");
       }
     });
 
     // 2. Rasm -> PDF
-    let iFiles = [], iResult = null;
+    let iFiles = [], iResult = null, iBusy = false;
     const iDrop = document.getElementById("i-drop"), iPick = document.getElementById("i-pick-btn");
     const iInput = document.getElementById("i-input"), iName = document.getElementById("i-name");
     const iBtn = document.getElementById("i-btn"), iMsg = document.getElementById("i-msg");
@@ -948,12 +954,13 @@
     const iResInfo = document.getElementById("i-res-info");
 
     function resetImg() {
+      if (iBusy) return;
       iFiles = []; iResult = null; iInput.value = "";
       iName.textContent = "Rasmlar tanlanmagan"; iBtn.disabled = true;
       iRes.classList.remove("show"); iProg.hide(); hideErr(iMsg);
     }
 
-    bindDrop(iDrop, iPick, iInput, (files) => {
+    bindDrop(iDrop, iPick, iInput, () => iBusy, (files) => {
       iFiles = files; iResult = null;
       iName.textContent = files.length ? `${files.length} ta rasm: ${files.map((x) => x.name).join(", ")}` : "Rasmlar tanlanmagan";
       iBtn.disabled = !files.length; iRes.classList.remove("show"); iProg.hide(); hideErr(iMsg);
@@ -963,7 +970,9 @@
     document.getElementById("i-reset-btn").addEventListener("click", resetImg);
 
     iBtn.addEventListener("click", async () => {
-      if (!iFiles.length) return;
+      if (!iFiles.length || iBusy) return;
+      iBusy = true;
+      setSectionBusy("i", true);
       setBtnLoading(iBtn, true, "PDF yaratish");
       iRes.classList.remove("show"); hideErr(iMsg);
       iProg.setPct(8, "PDF hujjat tayyorlanmoqda...");
@@ -1004,12 +1013,14 @@
       } catch (e) {
         iProg.hide(); showErr(iMsg, `Xatolik: ${e.message}`);
       } finally {
+        iBusy = false;
+        setSectionBusy("i", false);
         setBtnLoading(iBtn, false, "PDF yaratish");
       }
     });
 
     // 3. Hujjat -> PDF
-    let oFile = null, oResult = null;
+    let oFile = null, oResult = null, oBusy = false;
     const oDrop = document.getElementById("o-drop"), oPick = document.getElementById("o-pick-btn");
     const oInput = document.getElementById("o-input"), oName = document.getElementById("o-name");
     const oBtn = document.getElementById("o-btn"), oMsg = document.getElementById("o-msg");
@@ -1017,12 +1028,13 @@
     const oResInfo = document.getElementById("o-res-info");
 
     function resetOffice() {
+      if (oBusy) return;
       oFile = null; oResult = null; oInput.value = "";
       oName.textContent = "Fayl tanlanmagan"; oBtn.disabled = true;
       oRes.classList.remove("show"); oProg.hide(); hideErr(oMsg);
     }
 
-    bindDrop(oDrop, oPick, oInput, (files) => {
+    bindDrop(oDrop, oPick, oInput, () => oBusy, (files) => {
       const f = files[0];
       if (!f) return;
       if (f.size > MAX_BYTES) {
@@ -1041,10 +1053,19 @@
     document.getElementById("o-reset-btn").addEventListener("click", resetOffice);
 
     oBtn.addEventListener("click", () => {
-      if (!oFile) return;
+      if (!oFile || oBusy) return;
+      const activeFile = oFile;
+      oBusy = true;
+      setSectionBusy("o", true);
       setBtnLoading(oBtn, true, "↑ PDFga o‘tkazish");
       oRes.classList.remove("show"); hideErr(oMsg);
       oProg.setPct(5, "Fayl yuborilmoqda...");
+
+      const cleanupBusy = () => {
+        oBusy = false;
+        setSectionBusy("o", false);
+        setBtnLoading(oBtn, false, "↑ PDFga o‘tkazish");
+      };
 
       const xhr = new XMLHttpRequest();
       xhr.open("POST", CONVERT_URL, true);
@@ -1071,7 +1092,7 @@
 
       xhr.onload = async () => {
         if (xhr.status >= 200 && xhr.status < 300) {
-          const base = oFile.name.replace(/\.[^/.]+$/, "");
+          const base = activeFile.name.replace(/\.[^/.]+$/, "");
           const outName = `${base}.pdf`;
           const blob = xhr.response;
           oResult = { blob, name: outName };
@@ -1083,28 +1104,28 @@
           const detail = await parseErrorBlob(xhr.response, xhr.status);
           showErr(oMsg, detail);
         }
-        setBtnLoading(oBtn, false, "↑ PDFga o‘tkazish");
+        cleanupBusy();
       };
 
       xhr.ontimeout = () => {
         oProg.hide();
         showErr(oMsg, "Server javob berish vaqti tugadi. Qayta urinib ko‘ring.");
-        setBtnLoading(oBtn, false, "↑ PDFga o‘tkazish");
+        cleanupBusy();
       };
 
       xhr.onerror = () => {
         oProg.hide();
         showErr(oMsg, "Tarmoq xatoligi: serverga ulanib bo‘lmadi.");
-        setBtnLoading(oBtn, false, "↑ PDFga o‘tkazish");
+        cleanupBusy();
       };
 
       const fd = new FormData();
-      fd.append("file", oFile);
+      fd.append("file", activeFile);
       xhr.send(fd);
     });
 
     // 4. Birlashtirish
-    let mFiles = [], mResult = null;
+    let mFiles = [], mResult = null, mBusy = false;
     const mDrop = document.getElementById("m-drop"), mPick = document.getElementById("m-pick-btn");
     const mInput = document.getElementById("m-input"), mName = document.getElementById("m-name");
     const mBtn = document.getElementById("m-btn"), mMsg = document.getElementById("m-msg");
@@ -1112,12 +1133,13 @@
     const mResInfo = document.getElementById("m-res-info");
 
     function resetMerge() {
+      if (mBusy) return;
       mFiles = []; mResult = null; mInput.value = "";
       mName.textContent = "PDF fayllar tanlanmagan"; mBtn.disabled = true;
       mRes.classList.remove("show"); mProg.hide(); hideErr(mMsg);
     }
 
-    bindDrop(mDrop, mPick, mInput, (files) => {
+    bindDrop(mDrop, mPick, mInput, () => mBusy, (files) => {
       mFiles = files; mResult = null;
       mName.textContent = files.length ? `${files.length} ta PDF: ${files.map((x) => x.name).join(", ")}` : "PDF fayllar tanlanmagan";
       mBtn.disabled = files.length < 2; mRes.classList.remove("show"); mProg.hide(); hideErr(mMsg);
@@ -1127,7 +1149,9 @@
     document.getElementById("m-reset-btn").addEventListener("click", resetMerge);
 
     mBtn.addEventListener("click", async () => {
-      if (mFiles.length < 2) return;
+      if (mFiles.length < 2 || mBusy) return;
+      mBusy = true;
+      setSectionBusy("m", true);
       setBtnLoading(mBtn, true, "Birlashtirish");
       mRes.classList.remove("show"); hideErr(mMsg);
       mProg.setPct(10, "PDF fayllar o‘qilmoqda...");
@@ -1153,6 +1177,8 @@
       } catch (e) {
         mProg.hide(); showErr(mMsg, `Xatolik: ${e.message}`);
       } finally {
+        mBusy = false;
+        setSectionBusy("m", false);
         setBtnLoading(mBtn, false, "Birlashtirish");
       }
     });
