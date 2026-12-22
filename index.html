@@ -7,14 +7,15 @@
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-2: #172033;
-      --border: rgba(148, 163, 184, 0.16);
+      --bg: #070a12;
+      --surface: #0d1220;
+      --surface-2: #12192b;
+      --surface-3: #172036;
+      --border: rgba(148, 163, 184, 0.14);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #6366f1;
-      --primary-2: #22d3ee;
+      --muted: #8b9bb4;
+      --accent-a: #6366f1;
+      --accent-b: #06b6d4;
       --ok: #10b981;
       --err: #f43f5e;
       --radius: 18px;
@@ -30,11 +31,11 @@
       min-height: 100vh;
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 12% 12%, rgba(99, 102, 241, 0.16), transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.11), transparent 36%),
+        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 24%, rgba(6, 182, 212, 0.1), transparent 38%),
         var(--bg);
       color: var(--text);
-      padding: 32px 16px 64px;
+      padding: 28px 18px 64px;
       overflow-x: hidden;
     }
 
@@ -51,39 +52,27 @@
       position: absolute;
       top: -12px;
       border-radius: 50%;
-      background: rgba(241, 245, 249, 0.75);
+      background: rgba(241, 245, 249, 0.72);
       animation: snowFall linear infinite;
     }
 
     @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -14px, 0);
-      }
-      50% {
-        transform: translate3d(var(--drift, 16px), 50vh, 0);
-      }
-      100% {
-        transform: translate3d(calc(var(--drift, 16px) * -0.4), 105vh, 0);
-      }
+      0% { transform: translate3d(0, -14px, 0); }
+      50% { transform: translate3d(var(--drift, 14px), 50vh, 0); }
+      100% { transform: translate3d(calc(var(--drift, 14px) * -0.4), 105vh, 0); }
     }
 
     .wrap {
       position: relative;
       z-index: 2;
-      max-width: 980px;
+      max-width: 1120px;
       margin: 0 auto;
       animation: appear 0.35s ease both;
     }
 
     @keyframes appear {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .top {
@@ -92,134 +81,90 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
     .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
       display: grid;
       place-items: center;
       font-weight: 800;
-      color: #06101d;
-      font-size: 18px;
+      color: #050b14;
+      font-size: 17px;
     }
 
     .brand-title {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     .brand-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
     .pill {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #cbd5e1;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
     }
 
-    .nav {
+    /* Asosiy 2 ustunli tuzilma */
+    .workspace {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      background: var(--surface);
-      padding: 8px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: start;
     }
 
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 12px 10px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .nav-head {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .nav-btn span.tag {
-      font-size: 10.5px;
-      font-weight: 500;
-      opacity: 0.78;
-    }
-
-    .nav-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .nav-btn.active {
-      background: linear-gradient(135deg, var(--primary), #4f46e5);
-      color: #fff;
-      box-shadow: 0 10px 24px -8px rgba(99, 102, 241, 0.7);
-    }
-
-    .card {
+    .main-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 26px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     .tab-pane {
       display: none;
-      animation: appear 0.25s ease both;
+      animation: appear 0.22s ease both;
     }
 
     .tab-pane.active {
       display: block;
     }
 
-    .pane-head {
-      margin-bottom: 18px;
-    }
-
     .pane-title {
-      font-size: 19px;
+      font-size: 22px;
       font-weight: 700;
-      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
     }
 
     .pane-desc {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
+      margin-bottom: 20px;
     }
 
     .drop {
-      border: 1.5px dashed rgba(148, 163, 184, 0.35);
+      border: 1.5px dashed rgba(148, 163, 184, 0.24);
       background: var(--surface-2);
       border-radius: 16px;
-      padding: 34px 18px;
+      padding: 36px 20px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -227,126 +172,182 @@
 
     .drop:hover,
     .drop.over {
-      border-color: var(--primary-2);
-      border-style: solid;
-      background: rgba(34, 211, 238, 0.08);
-      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.12);
-      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.7);
+      background: rgba(14, 165, 233, 0.06);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
     }
 
-    .drop-icon {
-      width: 46px;
-      height: 46px;
-      margin: 0 auto 10px;
-      border-radius: 12px;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(129, 140, 248, 0.35);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
+    .drop-icon-svg {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      display: block;
     }
 
     .drop-main {
-      font-size: 15.5px;
+      font-size: 16px;
       font-weight: 600;
-      margin-bottom: 5px;
+      color: var(--text);
+      margin-bottom: 6px;
     }
 
     .drop-sub {
       font-size: 12.5px;
       color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .pick-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-3);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .pick-btn:hover {
+      background: #1e2942;
+      border-color: rgba(148, 163, 184, 0.4);
     }
 
     input[type="file"] {
       display: none;
     }
 
-    .meta {
-      margin-top: 14px;
-      font-size: 13px;
-      color: #cbd5e1;
-      word-break: break-word;
-    }
-
-    .bar {
+    /* Pastki qator: chapda tanlangan fayl, o'ngda amal tugmasi */
+    .bottom-strip {
       margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(18, 25, 43, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.1);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
-    .field {
+    .file-summary {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+
+    .file-text-wrap {
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .right-actions {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 13.5px;
-      color: var(--muted);
+      flex-wrap: wrap;
     }
 
     select {
-      background: var(--surface-2);
+      background: var(--surface-3);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 9px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
-      font-size: 13.5px;
+      font-size: 12.5px;
       outline: none;
     }
 
-    .btn {
+    .action-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: linear-gradient(135deg, #818cf8, #38bdf8);
-      color: #06101d;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-size: 13px;
       font-weight: 700;
-      border: none;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 14px;
+      color: #fff;
       cursor: pointer;
+      background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+                  linear-gradient(135deg, #6366f1, #22d3ee) border-box;
+      border: 1.5px solid transparent;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
       transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
-    .btn:hover:not(:disabled) {
+    .action-btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 12px 24px -8px rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.34);
     }
 
-    .btn:disabled {
-      background: #1e293b;
-      color: #94a3b8;
-      opacity: 0.9;
+    .action-btn:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
       box-shadow: none;
     }
 
     .btn-ghost {
-      background: var(--surface-2);
-      color: var(--text);
+      background: var(--surface-3);
+      color: #e2e8f0;
       border: 1px solid var(--border);
+      padding: 10px 15px;
+      border-radius: 11px;
+      font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
     }
 
-    .btn-ghost:hover:not(:disabled) {
-      background: #243047;
-      box-shadow: none;
+    .btn-ghost:hover {
+      background: #202b47;
     }
 
     .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2.5px solid rgba(6, 16, 29, 0.25);
-      border-top-color: #06101d;
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fff;
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
       display: none;
     }
 
-    .btn.loading .spinner {
+    .action-btn.loading .spinner {
       display: inline-block;
     }
 
@@ -354,6 +355,121 @@
       to { transform: rotate(360deg); }
     }
 
+    /* O'ng tomondagi vertikal bo'lim kartochkalari */
+    .side-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .menu-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 16px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .menu-card:hover {
+      background: var(--surface-2);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .menu-card.active {
+      background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+                  linear-gradient(135deg, #6366f1, #22d3ee) border-box;
+      border: 1.5px solid transparent;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.16);
+    }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-3);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .menu-card.active .menu-ico {
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .menu-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .menu-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .menu-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .menu-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .radio-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .menu-card.active .radio-dot {
+      border-color: #38bdf8;
+    }
+
+    .menu-card.active .radio-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+
+    /* Foiz progress-bar */
     .progress-box {
       margin-top: 16px;
       padding: 14px 16px;
@@ -372,39 +488,39 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12.5px;
       margin-bottom: 8px;
       color: #e2e8f0;
     }
 
     .progress-pct {
       font-weight: 700;
-      color: var(--primary-2);
+      color: #38bdf8;
       font-variant-numeric: tabular-nums;
     }
 
     .progress-track {
       width: 100%;
-      height: 10px;
+      height: 9px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
+      background: #070b14;
       overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.12);
     }
 
     .progress-fill {
       width: 0%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--primary), var(--primary-2), #a5f3fc);
+      background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
       transition: width 0.22s ease;
     }
 
+    /* Natija oynasi */
     .result-box {
       margin-top: 16px;
       padding: 16px 18px;
       border-radius: 14px;
-      background: rgba(16, 185, 129, 0.1);
+      background: rgba(16, 185, 129, 0.09);
       border: 1px solid rgba(16, 185, 129, 0.35);
       display: none;
     }
@@ -415,34 +531,30 @@
     }
 
     .result-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       font-weight: 700;
-      color: #a7f3d0;
-      font-size: 14.5px;
-      margin-bottom: 6px;
+      color: #6ee7b7;
+      font-size: 14px;
+      margin-bottom: 5px;
     }
 
     .result-info {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #d1fae5;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       word-break: break-word;
     }
 
     .result-actions {
       display: flex;
-      flex-wrap: wrap;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .msg {
       margin-top: 14px;
-      padding: 13px 15px;
+      padding: 12px 15px;
       border-radius: 12px;
-      font-size: 13.5px;
-      line-height: 1.45;
+      font-size: 13px;
       display: none;
     }
 
@@ -456,63 +568,72 @@
       color: #fecdd3;
     }
 
-    .info-grid {
+    /* Pastki 3 qadam va maxfiylik */
+    .steps-grid {
       margin-top: 22px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
     }
 
-    .info-card {
+    .step-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 15px;
-      padding: 16px;
+      padding: 15px 16px;
     }
 
-    .info-step {
+    .step-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .step-t {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .step-d {
       font-size: 12px;
-      font-weight: 700;
-      color: var(--primary-2);
-      margin-bottom: 4px;
-    }
-
-    .info-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .info-text {
-      font-size: 12.5px;
       color: var(--muted);
       line-height: 1.45;
     }
 
-    .footer-note {
-      margin-top: 16px;
-      padding: 14px 18px;
-      border-radius: 14px;
-      background: rgba(17, 24, 39, 0.72);
+    .privacy-note {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: rgba(13, 18, 32, 0.8);
       border: 1px solid var(--border);
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
-      line-height: 1.55;
       text-align: center;
+      line-height: 1.5;
     }
 
-    @media (max-width: 720px) {
-      .nav {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .info-grid {
+    @media (max-width: 900px) {
+      .workspace {
         grid-template-columns: 1fr;
       }
-      .bar {
+      .menu-sub {
+        max-width: none;
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .bottom-strip {
         flex-direction: column;
         align-items: stretch;
       }
-      .btn {
+      .right-actions,
+      .action-btn {
         width: 100%;
       }
     }
@@ -527,225 +648,314 @@
         <div class="logo">P</div>
         <div>
           <div class="brand-title">TalabaPDF</div>
-          <div class="brand-sub">O‘qish, referat va hujjatlar uchun qulay vositalar</div>
+          <div class="brand-sub">Talabalar uchun hujjat va PDF vositalari</div>
         </div>
       </div>
-      <div class="pill">Maksimal yuklama: 20 MB</div>
+      <div class="pill">Maksimal hajm: 20 MB</div>
     </div>
 
-    <div class="nav">
-      <button class="nav-btn active" data-pane="compress">
-        <div class="nav-head"><span>🗜️</span><span>1. Zichlash</span></div>
-        <span class="tag">Eng ko‘p izlanadi</span>
-      </button>
-      <button class="nav-btn" data-pane="img2pdf">
-        <div class="nav-head"><span>🖼️</span><span>2. Rasm → PDF</span></div>
-        <span class="tag">Konspekt / rasm</span>
-      </button>
-      <button class="nav-btn" data-pane="office2pdf">
-        <div class="nav-head"><span>📄</span><span>3. Hujjat → PDF</span></div>
-        <span class="tag">DOCX · PPTX · XLSX</span>
-      </button>
-      <button class="nav-btn" data-pane="merge">
-        <div class="nav-head"><span>📎</span><span>4. Birlashtirish</span></div>
-        <span class="tag">Bir nechta PDF</span>
-      </button>
-    </div>
+    <div class="workspace">
+      <!-- CHAP TOMON: ASOSIY ISH KARTOSHKASI -->
+      <div class="main-card">
+        <!-- 1. ZICHLASH -->
+        <div class="tab-pane active" id="pane-compress">
+          <div class="pane-title">Faylni zichlash (Siqish)</div>
+          <div class="pane-desc">Odatda bir necha soniya oladi (katta fayllarda biroz ko‘proq vaqt ketishi mumkin).</div>
 
-    <div class="card">
-      <!-- 1. ZICHLASH -->
-      <div class="tab-pane active" id="pane-compress">
-        <div class="pane-head">
-          <div class="pane-title">Fayl hajmini kichraytirish (Zichlash)</div>
-          <div class="pane-desc">Odatda bir necha soniya oladi. Rasm yoki PDF hajmini ixchamlashtiring.</div>
-        </div>
-        <div class="drop" id="c-drop">
-          <div class="drop-icon">📁</div>
-          <div class="drop-main">Faylni tanlang yoki shu yerga tashlang</div>
-          <div class="drop-sub">JPG, PNG, WEBP rasm yoki PDF fayl</div>
-          <input type="file" id="c-input" accept="image/jpeg,image/png,image/webp,application/pdf" />
-        </div>
-        <div class="meta" id="c-meta">Fayl tanlanmagan</div>
-        <div class="bar">
-          <div class="field">
-            <label for="c-quality">Daraja:</label>
-            <select id="c-quality">
-              <option value="0.75">Yengil (aniqroq, 75%)</option>
-              <option value="0.55" selected>O‘rta (tavsiya etiladi, 55%)</option>
-              <option value="0.35">Kuchli (kichik hajm, 35%)</option>
-            </select>
+          <div class="drop" id="c-drop">
+            <svg class="drop-icon-svg" viewBox="0 0 48 48" fill="none">
+              <path d="M12 8H28L36 16V40C36 41.6569 34.6569 43 33 43H12C10.3431 43 9 41.6569 9 40V11C9 9.34315 10.3431 8 12 8Z" fill="#1e2942" stroke="#60a5fa" stroke-width="2"/>
+              <path d="M28 8V16H36" stroke="#38bdf8" stroke-width="2"/>
+              <path d="M24 21V33M24 33L19 28M24 33L29 28" stroke="#a5f3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="drop-main">Faylni tanlang yoki shu yerga tashlang</div>
+            <div class="drop-sub">JPG, PNG, WEBP rasm yoki PDF fayl</div>
+            <button type="button" class="pick-btn" id="c-pick-btn">↑ Faylni tanlash</button>
+            <input type="file" id="c-input" accept="image/jpeg,image/png,image/webp,application/pdf" />
           </div>
-          <button class="btn" id="c-btn" disabled>
-            <span class="spinner"></span>
-            <span class="btn-label">Zichlash</span>
-          </button>
-        </div>
-        <div class="progress-box" id="c-prog">
-          <div class="progress-top">
-            <span id="c-prog-label">Jarayon boshlanmoqda...</span>
-            <span class="progress-pct" id="c-prog-pct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="c-prog-fill"></div>
-          </div>
-        </div>
-        <div class="result-box" id="c-res">
-          <div class="result-head"><span>✅</span><span>Tayyor!</span></div>
-          <div class="result-info" id="c-res-info"></div>
-          <div class="result-actions">
-            <button class="btn" id="c-dl-btn">Yuklab olish</button>
-            <button class="btn btn-ghost" id="c-reset-btn">Yana fayl tanlash</button>
-          </div>
-        </div>
-        <div class="msg" id="c-msg"></div>
-      </div>
 
-      <!-- 2. RASM -> PDF -->
-      <div class="tab-pane" id="pane-img2pdf">
-        <div class="pane-head">
-          <div class="pane-title">Rasmlarni bitta PDFga yig‘ish</div>
-          <div class="pane-desc">Odatda bir necha soniya oladi. Rasmlar ketma-ket bitta PDFga birlashtiriladi.</div>
-        </div>
-        <div class="drop" id="i-drop">
-          <div class="drop-icon">🖼️</div>
-          <div class="drop-main">Rasmlarni tanlang yoki shu yerga tashlang</div>
-          <div class="drop-sub">Bir yoki bir nechta JPG, PNG yoki WEBP rasm</div>
-          <input type="file" id="i-input" accept="image/jpeg,image/png,image/webp" multiple />
-        </div>
-        <div class="meta" id="i-meta">Rasmlar tanlanmagan</div>
-        <div class="bar">
-          <div class="field">
-            <label for="i-page">Sahifa:</label>
-            <select id="i-page">
-              <option value="fit">Rasm o‘lchamiga mos</option>
-              <option value="a4">A4 sahifaga joylashtirish</option>
-            </select>
+          <div class="bottom-strip">
+            <div class="file-summary">
+              <div class="file-thumb">🗜️</div>
+              <div class="file-text-wrap">
+                <div class="file-name" id="c-name">Fayl tanlanmagan</div>
+                <div class="file-sub" id="c-sub">Odatda bir necha soniya oladi</div>
+              </div>
+            </div>
+            <div class="right-actions">
+              <select id="c-quality" aria-label="Siqish darajasi">
+                <option value="0.75">Yengil (75%)</option>
+                <option value="0.55" selected>O‘rta (55%)</option>
+                <option value="0.35">Kuchli (35%)</option>
+              </select>
+              <button type="button" class="action-btn" id="c-btn" disabled>
+                <span class="spinner"></span>
+                <span class="btn-label">Zichlash</span>
+              </button>
+            </div>
           </div>
-          <button class="btn" id="i-btn" disabled>
-            <span class="spinner"></span>
-            <span class="btn-label">PDF yaratish</span>
-          </button>
-        </div>
-        <div class="progress-box" id="i-prog">
-          <div class="progress-top">
-            <span id="i-prog-label">Jarayon boshlanmoqda...</span>
-            <span class="progress-pct" id="i-prog-pct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="i-prog-fill"></div>
-          </div>
-        </div>
-        <div class="result-box" id="i-res">
-          <div class="result-head"><span>✅</span><span>PDF tayyor!</span></div>
-          <div class="result-info" id="i-res-info"></div>
-          <div class="result-actions">
-            <button class="btn" id="i-dl-btn">Yuklab olish</button>
-            <button class="btn btn-ghost" id="i-reset-btn">Yana fayl tanlash</button>
-          </div>
-        </div>
-        <div class="msg" id="i-msg"></div>
-      </div>
 
-      <!-- 3. HUJJAT -> PDF -->
-      <div class="tab-pane" id="pane-office2pdf">
-        <div class="pane-head">
+          <div class="progress-box" id="c-prog">
+            <div class="progress-top">
+              <span id="c-prog-label">Jarayon boshlanmoqda...</span>
+              <span class="progress-pct" id="c-prog-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="c-prog-fill"></div>
+            </div>
+          </div>
+
+          <div class="result-box" id="c-res">
+            <div class="result-head">✅ Tayyor!</div>
+            <div class="result-info" id="c-res-info"></div>
+            <div class="result-actions">
+              <button type="button" class="action-btn" id="c-dl-btn">Yuklab olish</button>
+              <button type="button" class="btn-ghost" id="c-reset-btn">Yana fayl tanlash</button>
+            </div>
+          </div>
+
+          <div class="msg" id="c-msg"></div>
+        </div>
+
+        <!-- 2. RASM -> PDF -->
+        <div class="tab-pane" id="pane-img2pdf">
+          <div class="pane-title">Rasm → PDF</div>
+          <div class="pane-desc">Odatda bir necha soniya oladi. Bir nechta rasmni bitta PDF faylga yig‘ing.</div>
+
+          <div class="drop" id="i-drop">
+            <svg class="drop-icon-svg" viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="10" width="32" height="28" rx="4" fill="#1e2942" stroke="#38bdf8" stroke-width="2"/>
+              <circle cx="17" cy="19" r="3" fill="#a5f3fc"/>
+              <path d="M12 33L21 24L28 31L32 27L36 33H12Z" fill="#6366f1"/>
+            </svg>
+            <div class="drop-main">Rasmlarni tanlang yoki shu yerga tashlang</div>
+            <div class="drop-sub">Bir yoki bir nechta JPG, PNG yoki WEBP rasm</div>
+            <button type="button" class="pick-btn" id="i-pick-btn">↑ Faylni tanlash</button>
+            <input type="file" id="i-input" accept="image/jpeg,image/png,image/webp" multiple />
+          </div>
+
+          <div class="bottom-strip">
+            <div class="file-summary">
+              <div class="file-thumb">🖼️</div>
+              <div class="file-text-wrap">
+                <div class="file-name" id="i-name">Rasmlar tanlanmagan</div>
+                <div class="file-sub">Odatda bir necha soniya oladi</div>
+              </div>
+            </div>
+            <div class="right-actions">
+              <select id="i-page" aria-label="Sahifa formati">
+                <option value="fit">Rasmga mos</option>
+                <option value="a4">A4 sahifa</option>
+              </select>
+              <button type="button" class="action-btn" id="i-btn" disabled>
+                <span class="spinner"></span>
+                <span class="btn-label">PDF yaratish</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-box" id="i-prog">
+            <div class="progress-top">
+              <span id="i-prog-label">Jarayon boshlanmoqda...</span>
+              <span class="progress-pct" id="i-prog-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="i-prog-fill"></div>
+            </div>
+          </div>
+
+          <div class="result-box" id="i-res">
+            <div class="result-head">✅ PDF tayyor!</div>
+            <div class="result-info" id="i-res-info"></div>
+            <div class="result-actions">
+              <button type="button" class="action-btn" id="i-dl-btn">Yuklab olish</button>
+              <button type="button" class="btn-ghost" id="i-reset-btn">Yana fayl tanlash</button>
+            </div>
+          </div>
+
+          <div class="msg" id="i-msg"></div>
+        </div>
+
+        <!-- 3. HUJJAT -> PDF -->
+        <div class="tab-pane" id="pane-office2pdf">
           <div class="pane-title">Word, Excel va PowerPoint → PDF</div>
           <div class="pane-desc">Odatda bir necha soniya oladi (server uyg‘onayotgan bo‘lsa, biroz ko‘proq vaqt ketishi mumkin).</div>
-        </div>
-        <div class="drop" id="o-drop">
-          <div class="drop-icon">📄</div>
-          <div class="drop-main">Hujjatni tanlang yoki shu yerga tashlang</div>
-          <div class="drop-sub">.docx, .pptx yoki .xlsx · Maksimal hajm: 20 MB</div>
-          <input type="file" id="o-input" accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx" />
-        </div>
-        <div class="meta" id="o-meta">Fayl tanlanmagan</div>
-        <div class="bar">
-          <div class="field">Odatda bir necha soniya oladi</div>
-          <button class="btn" id="o-btn" disabled>
-            <span class="spinner"></span>
-            <span class="btn-label">PDFga o‘tkazish</span>
-          </button>
-        </div>
-        <div class="progress-box" id="o-prog">
-          <div class="progress-top">
-            <span id="o-prog-label">Jarayon boshlanmoqda...</span>
-            <span class="progress-pct" id="o-prog-pct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="o-prog-fill"></div>
-          </div>
-        </div>
-        <div class="result-box" id="o-res">
-          <div class="result-head"><span>✅</span><span>PDF tayyor!</span></div>
-          <div class="result-info" id="o-res-info"></div>
-          <div class="result-actions">
-            <button class="btn" id="o-dl-btn">Yuklab olish</button>
-            <button class="btn btn-ghost" id="o-reset-btn">Yana fayl tanlash</button>
-          </div>
-        </div>
-        <div class="msg" id="o-msg"></div>
-      </div>
 
-      <!-- 4. BIRLASHTIRISH -->
-      <div class="tab-pane" id="pane-merge">
-        <div class="pane-head">
+          <div class="drop" id="o-drop">
+            <svg class="drop-icon-svg" viewBox="0 0 48 48" fill="none">
+              <path d="M12 7H28L36 15V41C36 42.1046 35.1046 43 34 43H12C10.8954 43 10 42.1046 10 41V9C10 7.89543 10.8954 7 12 7Z" fill="#1e2942" stroke="#60a5fa" stroke-width="2"/>
+              <path d="M28 7V15H36" stroke="#22d3ee" stroke-width="2"/>
+              <path d="M16 23H30M16 29H27" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="drop-main">Hujjatni tanlang yoki shu yerga tashlang</div>
+            <div class="drop-sub">.docx, .pptx yoki .xlsx · Maksimal hajm: 20 MB</div>
+            <button type="button" class="pick-btn" id="o-pick-btn">↑ Faylni tanlash</button>
+            <input type="file" id="o-input" accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx" />
+          </div>
+
+          <div class="bottom-strip">
+            <div class="file-summary">
+              <div class="file-thumb">📄</div>
+              <div class="file-text-wrap">
+                <div class="file-name" id="o-name">Fayl tanlanmagan</div>
+                <div class="file-sub">Odatda bir necha soniya oladi</div>
+              </div>
+            </div>
+            <div class="right-actions">
+              <button type="button" class="action-btn" id="o-btn" disabled>
+                <span class="spinner"></span>
+                <span class="btn-label">↑ PDFga o‘tkazish</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-box" id="o-prog">
+            <div class="progress-top">
+              <span id="o-prog-label">Jarayon boshlanmoqda...</span>
+              <span class="progress-pct" id="o-prog-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="o-prog-fill"></div>
+            </div>
+          </div>
+
+          <div class="result-box" id="o-res">
+            <div class="result-head">✅ PDF tayyor!</div>
+            <div class="result-info" id="o-res-info"></div>
+            <div class="result-actions">
+              <button type="button" class="action-btn" id="o-dl-btn">Yuklab olish</button>
+              <button type="button" class="btn-ghost" id="o-reset-btn">Yana fayl tanlash</button>
+            </div>
+          </div>
+
+          <div class="msg" id="o-msg"></div>
+        </div>
+
+        <!-- 4. BIRLASHTIRISH -->
+        <div class="tab-pane" id="pane-merge">
           <div class="pane-title">Bir nechta PDF faylni birlashtirish</div>
-          <div class="pane-desc">Odatda bir necha soniya oladi. 2 va undan ortiq PDFni bitta faylga qo‘shing.</div>
-        </div>
-        <div class="drop" id="m-drop">
-          <div class="drop-icon">📎</div>
-          <div class="drop-main">PDF fayllarni tanlang yoki shu yerga tashlang</div>
-          <div class="drop-sub">Kamida 2 ta PDF fayl tanlang</div>
-          <input type="file" id="m-input" accept="application/pdf" multiple />
-        </div>
-        <div class="meta" id="m-meta">PDF fayllar tanlanmagan</div>
-        <div class="bar">
-          <div class="field">Odatda bir necha soniya oladi</div>
-          <button class="btn" id="m-btn" disabled>
-            <span class="spinner"></span>
-            <span class="btn-label">Birlashtirish</span>
-          </button>
-        </div>
-        <div class="progress-box" id="m-prog">
-          <div class="progress-top">
-            <span id="m-prog-label">Jarayon boshlanmoqda...</span>
-            <span class="progress-pct" id="m-prog-pct">0%</span>
+          <div class="pane-desc">Odatda bir necha soniya oladi. 2 va undan ortiq PDF faylni bitta hujjatga qo‘shing.</div>
+
+          <div class="drop" id="m-drop">
+            <svg class="drop-icon-svg" viewBox="0 0 48 48" fill="none">
+              <path d="M17 25L27.5 14.5C29.7091 12.2909 33.2909 12.2909 35.5 14.5C37.7091 16.7091 37.7091 20.2909 35.5 22.5L22.5 35.5C18.9101 39.0899 13.0899 39.0899 9.5 35.5C5.91015 31.9101 5.91015 26.0899 9.5 22.5L21 11" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <div class="drop-main">PDF fayllarni tanlang yoki shu yerga tashlang</div>
+            <div class="drop-sub">Kamida 2 ta PDF fayl tanlang</div>
+            <button type="button" class="pick-btn" id="m-pick-btn">↑ Faylni tanlash</button>
+            <input type="file" id="m-input" accept="application/pdf" multiple />
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="m-prog-fill"></div>
+
+          <div class="bottom-strip">
+            <div class="file-summary">
+              <div class="file-thumb">📎</div>
+              <div class="file-text-wrap">
+                <div class="file-name" id="m-name">PDF fayllar tanlanmagan</div>
+                <div class="file-sub">Odatda bir necha soniya oladi</div>
+              </div>
+            </div>
+            <div class="right-actions">
+              <button type="button" class="action-btn" id="m-btn" disabled>
+                <span class="spinner"></span>
+                <span class="btn-label">Birlashtirish</span>
+              </button>
+            </div>
           </div>
-        </div>
-        <div class="result-box" id="m-res">
-          <div class="result-head"><span>✅</span><span>Birlashtirilgan PDF tayyor!</span></div>
-          <div class="result-info" id="m-res-info"></div>
-          <div class="result-actions">
-            <button class="btn" id="m-dl-btn">Yuklab olish</button>
-            <button class="btn btn-ghost" id="m-reset-btn">Yana fayl tanlash</button>
+
+          <div class="progress-box" id="m-prog">
+            <div class="progress-top">
+              <span id="m-prog-label">Jarayon boshlanmoqda...</span>
+              <span class="progress-pct" id="m-prog-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="m-prog-fill"></div>
+            </div>
           </div>
+
+          <div class="result-box" id="m-res">
+            <div class="result-head">✅ Birlashtirilgan PDF tayyor!</div>
+            <div class="result-info" id="m-res-info"></div>
+            <div class="result-actions">
+              <button type="button" class="action-btn" id="m-dl-btn">Yuklab olish</button>
+              <button type="button" class="btn-ghost" id="m-reset-btn">Yana fayl tanlash</button>
+            </div>
+          </div>
+
+          <div class="msg" id="m-msg"></div>
         </div>
-        <div class="msg" id="m-msg"></div>
+      </div>
+
+      <!-- O'NG TOMON: VERTIKAL BO'LIM KARTOSHKALARI -->
+      <div class="side-menu">
+        <button type="button" class="menu-card active" data-pane="compress">
+          <div class="menu-left">
+            <div class="menu-ico">🗜️</div>
+            <div>
+              <div class="menu-title-row">
+                <span class="menu-title">1. Zichlash</span>
+                <span class="menu-badge">Eng ko‘p izlanadi</span>
+              </div>
+              <div class="menu-sub">Odatda bir necha soniya oladi...</div>
+            </div>
+          </div>
+          <div class="radio-dot"></div>
+        </button>
+
+        <button type="button" class="menu-card" data-pane="img2pdf">
+          <div class="menu-left">
+            <div class="menu-ico">🖼️</div>
+            <div>
+              <div class="menu-title">2. Rasm → PDF</div>
+              <div class="menu-sub">Konspekt va rasmlarni yig‘ish</div>
+            </div>
+          </div>
+          <div class="radio-dot"></div>
+        </button>
+
+        <button type="button" class="menu-card" data-pane="office2pdf">
+          <div class="menu-left">
+            <div class="menu-ico">📄</div>
+            <div>
+              <div class="menu-title">3. Hujjat → PDF</div>
+              <div class="menu-sub">DOCX · PPTX · XLSX</div>
+            </div>
+          </div>
+          <div class="radio-dot"></div>
+        </button>
+
+        <button type="button" class="menu-card" data-pane="merge">
+          <div class="menu-left">
+            <div class="menu-ico">📎</div>
+            <div>
+              <div class="menu-title">4. Birlashtirish</div>
+              <div class="menu-sub">Bir nechta PDF faylni qo‘shish</div>
+            </div>
+          </div>
+          <div class="radio-dot"></div>
+        </button>
       </div>
     </div>
 
-    <div class="info-grid">
-      <div class="info-card">
-        <div class="info-step">1-QADAM</div>
-        <div class="info-title">Faylni tanlang</div>
-        <div class="info-text">Kerakli bo‘limni ochib, faylni bosing yoki maydonga tortib tashlang.</div>
+    <!-- 3 QADAMDA QANDAY ISHLAYDI -->
+    <div class="steps-grid">
+      <div class="step-box">
+        <div class="step-num">1-QADAM</div>
+        <div class="step-t">Faylni tanlang</div>
+        <div class="step-d">Kerakli bo‘limni tanlab, faylni bosing yoki shu maydonga tashlang.</div>
       </div>
-      <div class="info-card">
-        <div class="info-step">2-QADAM</div>
-        <div class="info-title">Jarayonni kuting</div>
-        <div class="info-text">Foiz chizig‘i 100% bo‘lguncha bir necha soniya kuting.</div>
+      <div class="step-box">
+        <div class="step-num">2-QADAM</div>
+        <div class="step-t">Jarayonni kuting</div>
+        <div class="step-d">Foiz chizig‘i 100% bo‘lguncha odatda bir necha soniya kuting.</div>
       </div>
-      <div class="info-card">
-        <div class="info-step">3-QADAM</div>
-        <div class="info-title">Yuklab oling</div>
-        <div class="info-text">Tayyor bo‘lgan faylni darhol yuklab oling va topshiriqqa yuboring.</div>
+      <div class="step-box">
+        <div class="step-num">3-QADAM</div>
+        <div class="step-t">Yuklab oling</div>
+        <div class="step-d">Tayyor faylni darhol yuklab oling va topshiriqqa yuboring.</div>
       </div>
     </div>
 
-    <div class="footer-note">
+    <div class="privacy-note">
       Fayllar doimiy saqlanmaydi: brauzerda ishlanadigan fayllar qurilmangizda qoladi, hujjat konvertatsiyasidagi vaqtinchalik fayllar esa yuborib bo‘lingach darhol o‘chiriladi.
     </div>
   </div>
@@ -754,22 +964,22 @@
     const CONVERT_URL = "https://office-to-pdf-ds37.onrender.com/convert";
     const MAX_BYTES = 20 * 1024 * 1024;
 
-    // Yengil qor yog'ishi
+    // Yengil fon qori
     (function initSnow() {
       const layer = document.getElementById("snow-layer");
-      for (let i = 0; i < 32; i++) {
+      for (let i = 0; i < 28; i++) {
         const f = document.createElement("div");
         f.className = "flake";
-        const size = 2 + Math.random() * 3.5;
+        const size = 2 + Math.random() * 3;
         const left = Math.random() * 100;
-        const duration = 9 + Math.random() * 11;
+        const duration = 10 + Math.random() * 11;
         const delay = -(Math.random() * duration);
-        const drift = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 20);
+        const drift = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 18);
 
         f.style.width = `${size}px`;
         f.style.height = `${size}px`;
         f.style.left = `${left}%`;
-        f.style.opacity = `${0.25 + Math.random() * 0.45}`;
+        f.style.opacity = `${0.22 + Math.random() * 0.42}`;
         f.style.animationDuration = `${duration}s`;
         f.style.animationDelay = `${delay}s`;
         f.style.setProperty("--drift", `${drift}px`);
@@ -777,7 +987,16 @@
       }
     })();
 
-    // Haqiqiy bosqichlar bo'yicha foiz yangilovchi
+    // O'ng kartochka menyu almashuvi
+    document.querySelectorAll(".menu-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".menu-card").forEach((c) => c.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        card.classList.add("active");
+        document.getElementById("pane-" + card.dataset.pane).classList.add("active");
+      });
+    });
+
     function createProgress(prefix) {
       const box = document.getElementById(`${prefix}-prog`);
       const fill = document.getElementById(`${prefix}-prog-fill`);
@@ -812,19 +1031,8 @@
       const label = btn.querySelector(".btn-label");
       btn.disabled = isLoading;
       btn.classList.toggle("loading", isLoading);
-      if (label) {
-        label.textContent = isLoading ? "Kutib turing..." : idleText;
-      }
+      if (label) label.textContent = isLoading ? "Kutib turing..." : idleText;
     }
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("pane-" + btn.dataset.pane).classList.add("active");
-      });
-    });
 
     function showErr(el, text) {
       el.className = "msg show err";
@@ -847,8 +1055,14 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    function bindDrop(dropEl, inputEl, cb) {
-      dropEl.addEventListener("click", () => inputEl.click());
+    function bindDrop(dropEl, pickBtn, inputEl, cb) {
+      dropEl.addEventListener("click", (e) => {
+        if (e.target !== pickBtn) inputEl.click();
+      });
+      pickBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        inputEl.click();
+      });
       ["dragenter", "dragover"].forEach((ev) => {
         dropEl.addEventListener(ev, (e) => {
           e.preventDefault();
@@ -889,52 +1103,34 @@
     }
 
     // 1. Zichlash
-    let cFile = null;
-    let cResult = null;
-    const cDrop = document.getElementById("c-drop");
-    const cInput = document.getElementById("c-input");
-    const cMeta = document.getElementById("c-meta");
-    const cBtn = document.getElementById("c-btn");
-    const cMsg = document.getElementById("c-msg");
-    const cProg = createProgress("c");
-    const cRes = document.getElementById("c-res");
+    let cFile = null, cResult = null;
+    const cDrop = document.getElementById("c-drop"), cPick = document.getElementById("c-pick-btn");
+    const cInput = document.getElementById("c-input"), cName = document.getElementById("c-name");
+    const cBtn = document.getElementById("c-btn"), cMsg = document.getElementById("c-msg");
+    const cProg = createProgress("c"), cRes = document.getElementById("c-res");
     const cResInfo = document.getElementById("c-res-info");
-    const cDlBtn = document.getElementById("c-dl-btn");
-    const cResetBtn = document.getElementById("c-reset-btn");
 
     function resetCompress() {
-      cFile = null;
-      cResult = null;
-      cInput.value = "";
-      cMeta.textContent = "Fayl tanlanmagan";
-      cBtn.disabled = true;
-      cRes.classList.remove("show");
-      cProg.hide();
-      hideErr(cMsg);
+      cFile = null; cResult = null; cInput.value = "";
+      cName.textContent = "Fayl tanlanmagan"; cBtn.disabled = true;
+      cRes.classList.remove("show"); cProg.hide(); hideErr(cMsg);
     }
 
-    bindDrop(cDrop, cInput, (files) => {
+    bindDrop(cDrop, cPick, cInput, (files) => {
       const f = files[0];
       if (!f) return;
-      cFile = f;
-      cResult = null;
-      cMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
-      cBtn.disabled = false;
-      cRes.classList.remove("show");
-      cProg.hide();
-      hideErr(cMsg);
+      cFile = f; cResult = null;
+      cName.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
+      cBtn.disabled = false; cRes.classList.remove("show"); cProg.hide(); hideErr(cMsg);
     });
 
-    cDlBtn.addEventListener("click", () => {
-      if (cResult) saveBlob(cResult.blob, cResult.name);
-    });
-    cResetBtn.addEventListener("click", resetCompress);
+    document.getElementById("c-dl-btn").addEventListener("click", () => cResult && saveBlob(cResult.blob, cResult.name));
+    document.getElementById("c-reset-btn").addEventListener("click", resetCompress);
 
     cBtn.addEventListener("click", async () => {
       if (!cFile) return;
       setBtnLoading(cBtn, true, "Zichlash");
-      cRes.classList.remove("show");
-      hideErr(cMsg);
+      cRes.classList.remove("show"); hideErr(cMsg);
       const q = parseFloat(document.getElementById("c-quality").value);
       cProg.setPct(15, "Fayl o‘qilmoqda...");
 
@@ -943,8 +1139,7 @@
           const img = await readImg(await readDataUrl(cFile));
           cProg.setPct(55, "Rasm sifati moslashtirilmoqda...");
           const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
+          canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
           canvas.getContext("2d").drawImage(img, 0, 0);
           cProg.setPct(82, "Yangi fayl yig‘ilmoqda...");
           const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
@@ -974,60 +1169,39 @@
           throw new Error("Faqat rasm yoki PDF fayl tanlang.");
         }
       } catch (e) {
-        cProg.hide();
-        showErr(cMsg, `Xatolik: ${e.message}`);
+        cProg.hide(); showErr(cMsg, `Xatolik: ${e.message}`);
       } finally {
         setBtnLoading(cBtn, false, "Zichlash");
       }
     });
 
     // 2. Rasm -> PDF
-    let iFiles = [];
-    let iResult = null;
-    const iDrop = document.getElementById("i-drop");
-    const iInput = document.getElementById("i-input");
-    const iMeta = document.getElementById("i-meta");
-    const iBtn = document.getElementById("i-btn");
-    const iMsg = document.getElementById("i-msg");
-    const iProg = createProgress("i");
-    const iRes = document.getElementById("i-res");
+    let iFiles = [], iResult = null;
+    const iDrop = document.getElementById("i-drop"), iPick = document.getElementById("i-pick-btn");
+    const iInput = document.getElementById("i-input"), iName = document.getElementById("i-name");
+    const iBtn = document.getElementById("i-btn"), iMsg = document.getElementById("i-msg");
+    const iProg = createProgress("i"), iRes = document.getElementById("i-res");
     const iResInfo = document.getElementById("i-res-info");
-    const iDlBtn = document.getElementById("i-dl-btn");
-    const iResetBtn = document.getElementById("i-reset-btn");
 
-    function resetImg2Pdf() {
-      iFiles = [];
-      iResult = null;
-      iInput.value = "";
-      iMeta.textContent = "Rasmlar tanlanmagan";
-      iBtn.disabled = true;
-      iRes.classList.remove("show");
-      iProg.hide();
-      hideErr(iMsg);
+    function resetImg() {
+      iFiles = []; iResult = null; iInput.value = "";
+      iName.textContent = "Rasmlar tanlanmagan"; iBtn.disabled = true;
+      iRes.classList.remove("show"); iProg.hide(); hideErr(iMsg);
     }
 
-    bindDrop(iDrop, iInput, (files) => {
-      iFiles = files;
-      iResult = null;
-      iMeta.textContent = files.length
-        ? `${files.length} ta rasm: ${files.map((x) => x.name).join(", ")}`
-        : "Rasmlar tanlanmagan";
-      iBtn.disabled = !files.length;
-      iRes.classList.remove("show");
-      iProg.hide();
-      hideErr(iMsg);
+    bindDrop(iDrop, iPick, iInput, (files) => {
+      iFiles = files; iResult = null;
+      iName.textContent = files.length ? `${files.length} ta rasm: ${files.map((x) => x.name).join(", ")}` : "Rasmlar tanlanmagan";
+      iBtn.disabled = !files.length; iRes.classList.remove("show"); iProg.hide(); hideErr(iMsg);
     });
 
-    iDlBtn.addEventListener("click", () => {
-      if (iResult) saveBlob(iResult.blob, iResult.name);
-    });
-    iResetBtn.addEventListener("click", resetImg2Pdf);
+    document.getElementById("i-dl-btn").addEventListener("click", () => iResult && saveBlob(iResult.blob, iResult.name));
+    document.getElementById("i-reset-btn").addEventListener("click", resetImg);
 
     iBtn.addEventListener("click", async () => {
       if (!iFiles.length) return;
       setBtnLoading(iBtn, true, "PDF yaratish");
-      iRes.classList.remove("show");
-      hideErr(iMsg);
+      iRes.classList.remove("show"); hideErr(iMsg);
       iProg.setPct(8, "PDF hujjat tayyorlanmoqda...");
 
       try {
@@ -1037,34 +1211,20 @@
 
         for (let idx = 0; idx < iFiles.length; idx++) {
           const f = iFiles[idx];
-          const stepPct = 10 + Math.round(((idx + 1) / iFiles.length) * 80);
-          iProg.setPct(stepPct, `Rasm ${idx + 1}/${iFiles.length} qo‘shilmoqda...`);
-
+          iProg.setPct(10 + Math.round(((idx + 1) / iFiles.length) * 80), `Rasm ${idx + 1}/${iFiles.length} qo‘shilmoqda...`);
           const img = await readImg(await readDataUrl(f));
           const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
+          canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
           canvas.getContext("2d").drawImage(img, 0, 0);
-          const jpgBytes = await fetch(canvas.toDataURL("image/jpeg", 0.92)).then((r) =>
-            r.arrayBuffer()
-          );
+          const jpgBytes = await fetch(canvas.toDataURL("image/jpeg", 0.92)).then((r) => r.arrayBuffer());
           const emb = await doc.embedJpg(jpgBytes);
 
           if (mode === "a4") {
             const page = doc.addPage([595.28, 841.89]);
             const pad = 28;
-            const scale = Math.min(
-              (page.getWidth() - pad * 2) / emb.width,
-              (page.getHeight() - pad * 2) / emb.height
-            );
-            const w = emb.width * scale;
-            const h = emb.height * scale;
-            page.drawImage(emb, {
-              x: (page.getWidth() - w) / 2,
-              y: (page.getHeight() - h) / 2,
-              width: w,
-              height: h,
-            });
+            const scale = Math.min((page.getWidth() - pad * 2) / emb.width, (page.getHeight() - pad * 2) / emb.height);
+            const w = emb.width * scale, h = emb.height * scale;
+            page.drawImage(emb, { x: (page.getWidth() - w) / 2, y: (page.getHeight() - h) / 2, width: w, height: h });
           } else {
             const page = doc.addPage([emb.width, emb.height]);
             page.drawImage(emb, { x: 0, y: 0, width: emb.width, height: emb.height });
@@ -1080,70 +1240,48 @@
         iResInfo.textContent = `${outName} · ${iFiles.length} ta sahifa · ${(blob.size / 1048576).toFixed(2)} MB`;
         iRes.classList.add("show");
       } catch (e) {
-        iProg.hide();
-        showErr(iMsg, `Xatolik: ${e.message}`);
+        iProg.hide(); showErr(iMsg, `Xatolik: ${e.message}`);
       } finally {
         setBtnLoading(iBtn, false, "PDF yaratish");
       }
     });
 
-    // 3. Hujjat -> PDF (haqiqiy yuklash foizi + server bosqichlari)
-    let oFile = null;
-    let oResult = null;
-    const oDrop = document.getElementById("o-drop");
-    const oInput = document.getElementById("o-input");
-    const oMeta = document.getElementById("o-meta");
-    const oBtn = document.getElementById("o-btn");
-    const oMsg = document.getElementById("o-msg");
-    const oProg = createProgress("o");
-    const oRes = document.getElementById("o-res");
+    // 3. Hujjat -> PDF
+    let oFile = null, oResult = null;
+    const oDrop = document.getElementById("o-drop"), oPick = document.getElementById("o-pick-btn");
+    const oInput = document.getElementById("o-input"), oName = document.getElementById("o-name");
+    const oBtn = document.getElementById("o-btn"), oMsg = document.getElementById("o-msg");
+    const oProg = createProgress("o"), oRes = document.getElementById("o-res");
     const oResInfo = document.getElementById("o-res-info");
-    const oDlBtn = document.getElementById("o-dl-btn");
-    const oResetBtn = document.getElementById("o-reset-btn");
 
     function resetOffice() {
-      oFile = null;
-      oResult = null;
-      oInput.value = "";
-      oMeta.textContent = "Fayl tanlanmagan";
-      oBtn.disabled = true;
-      oRes.classList.remove("show");
-      oProg.hide();
-      hideErr(oMsg);
+      oFile = null; oResult = null; oInput.value = "";
+      oName.textContent = "Fayl tanlanmagan"; oBtn.disabled = true;
+      oRes.classList.remove("show"); oProg.hide(); hideErr(oMsg);
     }
 
-    bindDrop(oDrop, oInput, (files) => {
+    bindDrop(oDrop, oPick, oInput, (files) => {
       const f = files[0];
       if (!f) return;
       if (f.size > MAX_BYTES) {
-        oFile = null;
-        oResult = null;
-        oBtn.disabled = true;
-        oMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
-        oRes.classList.remove("show");
-        oProg.hide();
-        showErr(oMsg, "Fayl 20 MB dan oshmasligi kerak.");
+        oFile = null; oResult = null; oBtn.disabled = true;
+        oName.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
+        oRes.classList.remove("show"); oProg.hide();
+        showErr(oMsg, "Fayl hajmi 20 MB dan oshmasligi kerak.");
         return;
       }
-      oFile = f;
-      oResult = null;
-      oMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
-      oBtn.disabled = false;
-      oRes.classList.remove("show");
-      oProg.hide();
-      hideErr(oMsg);
+      oFile = f; oResult = null;
+      oName.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
+      oBtn.disabled = false; oRes.classList.remove("show"); oProg.hide(); hideErr(oMsg);
     });
 
-    oDlBtn.addEventListener("click", () => {
-      if (oResult) saveBlob(oResult.blob, oResult.name);
-    });
-    oResetBtn.addEventListener("click", resetOffice);
+    document.getElementById("o-dl-btn").addEventListener("click", () => oResult && saveBlob(oResult.blob, oResult.name));
+    document.getElementById("o-reset-btn").addEventListener("click", resetOffice);
 
     oBtn.addEventListener("click", () => {
       if (!oFile) return;
-      setBtnLoading(oBtn, true, "PDFga o‘tkazish");
-      oRes.classList.remove("show");
-      hideErr(oMsg);
+      setBtnLoading(oBtn, true, "↑ PDFga o‘tkazish");
+      oRes.classList.remove("show"); hideErr(oMsg);
       oProg.setPct(5, "Fayl yuborilmoqda...");
 
       const xhr = new XMLHttpRequest();
@@ -1154,20 +1292,15 @@
         if (e.lengthComputable) {
           const upPct = Math.max(5, Math.min(50, Math.round((e.loaded / e.total) * 50)));
           oProg.setPct(upPct, `Yuklanmoqda (${upPct}%)...`);
-          if (upPct >= 50) {
-            oProg.setPct(65, "Hujjat PDFga aylantirilmoqda...");
-          }
+          if (upPct >= 50) oProg.setPct(65, "Hujjat PDFga aylantirilmoqda...");
         }
       };
 
-      xhr.upload.onload = () => {
-        oProg.setPct(65, "Hujjat PDFga aylantirilmoqda...");
-      };
+      xhr.upload.onload = () => oProg.setPct(65, "Hujjat PDFga aylantirilmoqda...");
 
       xhr.onprogress = (e) => {
         if (e.lengthComputable) {
-          const dlPct = 75 + Math.round((e.loaded / e.total) * 20);
-          oProg.setPct(dlPct, "Tayyor PDF qabul qilinmoqda...");
+          oProg.setPct(75 + Math.round((e.loaded / e.total) * 20), "Tayyor PDF qabul qilinmoqda...");
         } else {
           oProg.setPct(82, "PDF tayyorlanmoqda...");
         }
@@ -1185,18 +1318,16 @@
         } else {
           oProg.hide();
           const reader = new FileReader();
-          reader.onload = () => {
-            showErr(oMsg, `Xatolik: ${reader.result || `Kod: ${xhr.status}`}`);
-          };
+          reader.onload = () => showErr(oMsg, `Xatolik: ${reader.result || `Kod: ${xhr.status}`}`);
           reader.readAsText(xhr.response || new Blob());
         }
-        setBtnLoading(oBtn, false, "PDFga o‘tkazish");
+        setBtnLoading(oBtn, false, "↑ PDFga o‘tkazish");
       };
 
       xhr.onerror = () => {
         oProg.hide();
         showErr(oMsg, "Tarmoq xatoligi: serverga ulanib bo‘lmadi.");
-        setBtnLoading(oBtn, false, "PDFga o‘tkazish");
+        setBtnLoading(oBtn, false, "↑ PDFga o‘tkazish");
       };
 
       const fd = new FormData();
@@ -1205,52 +1336,32 @@
     });
 
     // 4. Birlashtirish
-    let mFiles = [];
-    let mResult = null;
-    const mDrop = document.getElementById("m-drop");
-    const mInput = document.getElementById("m-input");
-    const mMeta = document.getElementById("m-meta");
-    const mBtn = document.getElementById("m-btn");
-    const mMsg = document.getElementById("m-msg");
-    const mProg = createProgress("m");
-    const mRes = document.getElementById("m-res");
+    let mFiles = [], mResult = null;
+    const mDrop = document.getElementById("m-drop"), mPick = document.getElementById("m-pick-btn");
+    const mInput = document.getElementById("m-input"), mName = document.getElementById("m-name");
+    const mBtn = document.getElementById("m-btn"), mMsg = document.getElementById("m-msg");
+    const mProg = createProgress("m"), mRes = document.getElementById("m-res");
     const mResInfo = document.getElementById("m-res-info");
-    const mDlBtn = document.getElementById("m-dl-btn");
-    const mResetBtn = document.getElementById("m-reset-btn");
 
     function resetMerge() {
-      mFiles = [];
-      mResult = null;
-      mInput.value = "";
-      mMeta.textContent = "PDF fayllar tanlanmagan";
-      mBtn.disabled = true;
-      mRes.classList.remove("show");
-      mProg.hide();
-      hideErr(mMsg);
+      mFiles = []; mResult = null; mInput.value = "";
+      mName.textContent = "PDF fayllar tanlanmagan"; mBtn.disabled = true;
+      mRes.classList.remove("show"); mProg.hide(); hideErr(mMsg);
     }
 
-    bindDrop(mDrop, mInput, (files) => {
-      mFiles = files;
-      mResult = null;
-      mMeta.textContent = files.length
-        ? `${files.length} ta PDF: ${files.map((x) => x.name).join(", ")}`
-        : "PDF fayllar tanlanmagan";
-      mBtn.disabled = files.length < 2;
-      mRes.classList.remove("show");
-      mProg.hide();
-      hideErr(mMsg);
+    bindDrop(mDrop, mPick, mInput, (files) => {
+      mFiles = files; mResult = null;
+      mName.textContent = files.length ? `${files.length} ta PDF: ${files.map((x) => x.name).join(", ")}` : "PDF fayllar tanlanmagan";
+      mBtn.disabled = files.length < 2; mRes.classList.remove("show"); mProg.hide(); hideErr(mMsg);
     });
 
-    mDlBtn.addEventListener("click", () => {
-      if (mResult) saveBlob(mResult.blob, mResult.name);
-    });
-    mResetBtn.addEventListener("click", resetMerge);
+    document.getElementById("m-dl-btn").addEventListener("click", () => mResult && saveBlob(mResult.blob, mResult.name));
+    document.getElementById("m-reset-btn").addEventListener("click", resetMerge);
 
     mBtn.addEventListener("click", async () => {
       if (mFiles.length < 2) return;
       setBtnLoading(mBtn, true, "Birlashtirish");
-      mRes.classList.remove("show");
-      hideErr(mMsg);
+      mRes.classList.remove("show"); hideErr(mMsg);
       mProg.setPct(10, "PDF fayllar o‘qilmoqda...");
 
       try {
@@ -1258,8 +1369,7 @@
         const merged = await PDFDocument.create();
         for (let idx = 0; idx < mFiles.length; idx++) {
           const f = mFiles[idx];
-          const pct = 12 + Math.round(((idx + 1) / mFiles.length) * 78);
-          mProg.setPct(pct, `PDF ${idx + 1}/${mFiles.length} birlashtirilmoqda...`);
+          mProg.setPct(12 + Math.round(((idx + 1) / mFiles.length) * 78), `PDF ${idx + 1}/${mFiles.length} birlashtirilmoqda...`);
           const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
           const pages = await merged.copyPages(src, src.getPageIndices());
           pages.forEach((p) => merged.addPage(p));
@@ -1273,8 +1383,7 @@
         mResInfo.textContent = `${outName} · ${mFiles.length} ta fayl · ${(blob.size / 1048576).toFixed(2)} MB`;
         mRes.classList.add("show");
       } catch (e) {
-        mProg.hide();
-        showErr(mMsg, `Xatolik: ${e.message}`);
+        mProg.hide(); showErr(mMsg, `Xatolik: ${e.message}`);
       } finally {
         setBtnLoading(mBtn, false, "Birlashtirish");
       }
