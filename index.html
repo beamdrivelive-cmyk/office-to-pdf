@@ -927,19 +927,27 @@
       return [75, 55, 35].includes(pct) ? pct : 55;
     }
 
+    function estimateMbForPct(origMb, pct) {
+      const factor = Math.min(0.95, Math.max(0.12, (pct / 100) * 0.85 + 0.08));
+      return origMb * factor;
+    }
+
     function updateCompressEstimate() {
       if (!cFile || !cFile.type.startsWith("image/")) {
         cEst.classList.remove("show");
         cEst.textContent = "";
         return;
       }
-      const pct = getSelectedCompressPct();
       const origMb = cFile.size / 1048576;
-      const factor = Math.min(0.96, Math.max(0.12, (pct / 100) * 0.85 + 0.08));
-      const estMb = origMb * factor;
-      const savedMb = Math.max(0, origMb - estMb);
+      const mb75 = estimateMbForPct(origMb, 75).toFixed(2);
+      const mb55 = estimateMbForPct(origMb, 55).toFixed(2);
+      const mb35 = estimateMbForPct(origMb, 35).toFixed(2);
+      const curPct = getSelectedCompressPct();
+      const curMb = estimateMbForPct(origMb, curPct).toFixed(2);
+      const savedMb = Math.max(0, origMb - parseFloat(curMb)).toFixed(2);
+
       cEst.classList.add("show");
-      cEst.textContent = `Tanlangan sifat: ${pct}% · Taxminiy yangi hajm: ~${estMb.toFixed(2)} MB (taxminan ~${savedMb.toFixed(2)} MB kamayishi mumkin).`;
+      cEst.textContent = `Taxminiy hajm (${origMb.toFixed(2)} MB dan): 75% da ~${mb75} MB · 55% da ~${mb55} MB · 35% da ~${mb35} MB | Tanlangan ${curPct}%: ~${curMb} MB (~${savedMb} MB tejaladi; aniq hajm rasm tarkibiga bog‘liq).`;
     }
 
     function updateCompressMode(file) {
@@ -955,7 +963,7 @@
         cEst.textContent = "";
         cHint.textContent = "PDF uchun alohida siqish yo‘q (Ghostscript qo‘shilmaguncha obyektlar tartiblanadi)";
       } else {
-        cHint.textContent = "Tanlangan foizga qarab taxminiy hajm pastda ko‘rinadi";
+        cHint.textContent = "Rasm hajmiga qarab 75%, 55% va 35% uchun taxminiy MB pastda ko‘rsatilgan";
         updateCompressEstimate();
       }
     }
