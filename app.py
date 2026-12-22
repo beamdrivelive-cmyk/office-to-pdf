@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import time
 from collections import defaultdict, deque
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Form, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
@@ -196,3 +196,29 @@ async def compress_pdf_endpoint(
         filename=result_file.name,
         background=cleanup_task,
     )
+
+
+@app.post("/compress")
+def compress_pdf(request: Request, file: UploadFile = File(...), quality: str = Form("0.55")):
+    check_rate_limit(request.client.host if request.client else "unknown")
+    data = file.file.read(MAX_FILE_SIZE_BYTES + 1)
+    if len(data) > MAX_FILE_SIZE_BYTES:
+        raise HTTPException(413, "Fayl hajmi 20 MB dan oshmasligi kerak.")
+    if not data.startswith(b"%PDF"):
+        raise HTTPException(415, "Faqat PDF fayl yuklang.")
+    preset = {"0.75": "/printer", "0.55": "/ebook", "0.35": "/screen"}.get(quality, "/ebook")
+    temp_dir = tempfile.mkdtemp(prefix="gs_")
+    src = os.path.join(temp_dir, "input.pdf")
+    out = os.path.join(temp_dir, "output.pdf")
+    try:
+        with open(src, "wb") as f:
+            f.write(data)
+        subprocess.run(["gs", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-dQUIET",
+                        "-sDEVICE=pdfwrite", f"-dPDFSETTINGS={preset}",
+                        f"-sOutputFile={out}", src], check=True, timeout=150)
+        best = out if os.path.getsize(out) < len(data) else src
+        return FileResponse(best, media_type="application/pdf",
+                            background=BackgroundTask(cleanup_dir, temp_dir))
+    except Exception:
+        cleanup_dir(temp_dir)
+        raise HTTPException(500, "PDF siqilmadi (parolli yoki buzuq bo‘lishi mumkin).")

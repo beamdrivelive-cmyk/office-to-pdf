@@ -1377,5 +1377,45 @@
       }
     });
   </script>
+<script>
+// PDF faylni serverda (Ghostscript) siqish
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("#c-btn");
+  const file = document.getElementById("c-input").files[0];
+  if (!btn || !file || !file.name.toLowerCase().endsWith(".pdf")) return;
+  e.stopImmediatePropagation();
+  const el = (id) => document.getElementById(id);
+  const label = btn.querySelector(".btn-label") || btn;
+  const old = label.textContent;
+  const lock = (on) => {
+    btn.disabled = on;
+    el("c-input").disabled = on;
+    el("c-drop").style.pointerEvents = on ? "none" : "";
+    label.textContent = on ? "Siqilmoqda..." : old;
+  };
+  lock(true);
+  el("c-res").classList.remove("show");
+  el("c-prog").classList.remove("show");
+  el("c-msg").className = "msg";
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("quality", el("c-quality").value);
+    const r = await fetch(CONVERT_URL.replace("/convert", "/compress"), { method: "POST", body: fd });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "Server xatosi " + r.status);
+    const blob = await r.blob();
+    const name = file.name.replace(/[.]pdf$/i, "") + "_siqilgan.pdf";
+    cResult = { blob, name };
+    const mb = (n) => (n / 1048576).toFixed(2) + " MB";
+    el("c-res-info").textContent = name + " · " + mb(file.size) + " → " + mb(blob.size);
+    el("c-res").classList.add("show");
+  } catch (err) {
+    el("c-msg").textContent = err.message;
+    el("c-msg").className = "msg show err";
+  } finally {
+    lock(false);
+  }
+}, true);
+</script>
 </body>
 </html>
