@@ -136,20 +136,19 @@ GS_PROFILES = {
 
 @app.post("/compress-pdf")
 async def compress_pdf_endpoint(
+    request: Request,
     file: UploadFile = File(...),
-    level: int = Form(55),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(client_ip)
+
     filename = Path(file.filename or "document.pdf").name
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=415, detail="Faqat .pdf fayl yuborilishi mumkin.")
 
     content = await file.read()
-    max_limit = globals().get("MAX_BYTES", 20 * 1024 * 1024)
-    if not content or len(content) > max_limit:
+    if not content or len(content) > MAX_FILE_SIZE_BYTES:
         raise HTTPException(status_code=400, detail="Fayl bo‘sh yoki 20 MB limitdan katta.")
-
-    pct = level if level in GS_PROFILES else 55
-    pdf_settings, dpi = GS_PROFILES[pct]
 
     tmp_dir_str = tempfile.mkdtemp(prefix="gs_pdf_")
     tmp_path = Path(tmp_dir_str)
@@ -161,13 +160,7 @@ async def compress_pdf_endpoint(
         "gs",
         "-sDEVICE=pdfwrite",
         "-dCompatibilityLevel=1.4",
-        f"-dPDFSETTINGS={pdf_settings}",
-        "-dDownsampleColorImages=true",
-        f"-dColorImageResolution={dpi}",
-        "-dDownsampleGrayImages=true",
-        f"-dGrayImageResolution={dpi}",
-        "-dDownsampleMonoImages=true",
-        f"-dMonoImageResolution={dpi}",
+        "-dPDFSETTINGS=/ebook",
         "-dNOPAUSE",
         "-dQUIET",
         "-dBATCH",
