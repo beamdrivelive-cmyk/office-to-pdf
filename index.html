@@ -206,6 +206,23 @@
     .btn-ghost:hover:not(:disabled) { background: #202b47; }
     .btn-ghost:disabled { opacity: 0.55; cursor: not-allowed; }
 
+    .clear-file-btn {
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .clear-file-btn.show { display: inline-flex; align-items: center; gap: 4px; }
+    .clear-file-btn:hover:not(:disabled) { background: rgba(244, 63, 94, 0.22); }
+    .clear-file-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
     .spinner {
       width: 15px; height: 15px;
       border: 2px solid rgba(255, 255, 255, 0.25);
@@ -362,6 +379,7 @@
                 <div class="file-sub" id="c-hint">Rasm tanlanganda sifat darajasi chiqadi</div>
               </div>
             </div>
+            <button type="button" class="clear-file-btn" id="c-clear-btn">× Bekor qilish</button>
             <div class="right-actions">
               <select id="c-quality" aria-label="Rasm sifati">
                 <option value="0.75">Yengil (75%)</option>
@@ -420,6 +438,7 @@
                 <div class="file-sub">Odatda bir necha soniya oladi</div>
               </div>
             </div>
+            <button type="button" class="clear-file-btn" id="i-clear-btn">× Bekor qilish</button>
             <div class="right-actions">
               <select id="i-page" aria-label="Sahifa formati">
                 <option value="fit">Rasmga mos</option>
@@ -477,6 +496,7 @@
                 <div class="file-sub">Jarayon tugaguncha boshqa fayl tanlanmaydi</div>
               </div>
             </div>
+            <button type="button" class="clear-file-btn" id="o-clear-btn">× Bekor qilish</button>
             <div class="right-actions">
               <button type="button" class="action-btn" id="o-btn" disabled>
                 <span class="spinner"></span>
@@ -528,6 +548,7 @@
                 <div class="file-sub">Odatda bir necha soniya oladi</div>
               </div>
             </div>
+            <button type="button" class="clear-file-btn" id="m-clear-btn">× Bekor qilish</button>
             <div class="right-actions">
               <button type="button" class="action-btn" id="m-btn" disabled>
                 <span class="spinner"></span>
@@ -654,8 +675,10 @@
         pick.classList.toggle("locked", isBusy);
         pick.disabled = isBusy;
       }
+      const clearBtn = document.getElementById(`${prefix}-clear-btn`);
       if (inp) inp.disabled = isBusy;
       if (resetBtn) resetBtn.disabled = isBusy;
+      if (clearBtn) clearBtn.disabled = isBusy;
 
       if (isBusy) {
         busyCount += 1;
@@ -870,19 +893,23 @@
       }
     }
 
+    const cClearBtn = document.getElementById("c-clear-btn");
     function resetCompress() {
       if (cBusy) return;
       cFile = null; cResult = null; cInput.value = "";
       cName.textContent = "Fayl tanlanmagan"; cBtn.disabled = true;
+      cClearBtn.classList.remove("show");
       updateCompressMode(null);
       cRes.classList.remove("show"); cProg.hide(); hideErr(cMsg);
     }
+    cClearBtn.addEventListener("click", resetCompress);
 
     bindDrop(cDrop, cPick, cInput, () => cBusy, (files) => {
       const f = files[0];
       if (!f) return;
       cFile = f; cResult = null;
       cName.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
+      cClearBtn.classList.add("show");
       updateCompressMode(f);
       cBtn.disabled = false; cRes.classList.remove("show"); cProg.hide(); hideErr(cMsg);
     });
@@ -918,7 +945,7 @@
           }
 
           cResult = { blob: finalBlob, name: outName };
-          cFile = null; cInput.value = ""; cName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin"; updateCompressMode(null);
+          cFile = null; cInput.value = ""; cClearBtn.classList.remove("show"); cName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin"; updateCompressMode(null);
           cProg.finish("Tayyor (100%)");
           cResInfo.textContent = `${outName} · ${note}`;
           cRes.classList.add("show");
@@ -958,16 +985,20 @@
     const iProg = createProgress("i"), iRes = document.getElementById("i-res");
     const iResInfo = document.getElementById("i-res-info");
 
+    const iClearBtn = document.getElementById("i-clear-btn");
     function resetImg() {
       if (iBusy) return;
       iFiles = []; iResult = null; iInput.value = "";
       iName.textContent = "Rasmlar tanlanmagan"; iBtn.disabled = true;
+      iClearBtn.classList.remove("show");
       iRes.classList.remove("show"); iProg.hide(); hideErr(iMsg);
     }
+    iClearBtn.addEventListener("click", resetImg);
 
     bindDrop(iDrop, iPick, iInput, () => iBusy, (files) => {
       iFiles = files; iResult = null;
       iName.textContent = files.length ? `${files.length} ta rasm: ${files.map((x) => x.name).join(", ")}` : "Rasmlar tanlanmagan";
+      iClearBtn.classList.toggle("show", Boolean(files.length));
       iBtn.disabled = !files.length; iRes.classList.remove("show"); iProg.hide(); hideErr(iMsg);
     });
 
@@ -1012,7 +1043,7 @@
         const blob = new Blob([bytes], { type: "application/pdf" });
         const outName = "talaba_rasmlar.pdf";
         iResult = { blob, name: outName };
-        iFiles = []; iInput.value = ""; iName.textContent = "Jarayon yakunlandi — yana rasm tanlashingiz mumkin";
+        iFiles = []; iInput.value = ""; iClearBtn.classList.remove("show"); iName.textContent = "Jarayon yakunlandi — yana rasm tanlashingiz mumkin";
         iProg.finish("Tayyor (100%)");
         iResInfo.textContent = `${outName} · ${iFiles.length} ta sahifa · ${(blob.size / 1048576).toFixed(2)} MB`;
         iRes.classList.add("show");
@@ -1033,18 +1064,22 @@
     const oProg = createProgress("o"), oRes = document.getElementById("o-res");
     const oResInfo = document.getElementById("o-res-info");
 
+    const oClearBtn = document.getElementById("o-clear-btn");
     function resetOffice() {
       if (oBusy) return;
       oFile = null; oResult = null; oInput.value = "";
       oName.textContent = "Fayl tanlanmagan"; oBtn.disabled = true;
+      oClearBtn.classList.remove("show");
       oRes.classList.remove("show"); oProg.hide(); hideErr(oMsg);
     }
+    oClearBtn.addEventListener("click", resetOffice);
 
     bindDrop(oDrop, oPick, oInput, () => oBusy, (files) => {
       const f = files[0];
       if (!f) return;
       if (f.size > MAX_BYTES) {
         oFile = null; oResult = null; oBtn.disabled = true;
+        oClearBtn.classList.add("show");
         oName.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
         oRes.classList.remove("show"); oProg.hide();
         showErr(oMsg, "Fayl hajmi 20 MB dan oshmasligi kerak.");
@@ -1052,6 +1087,7 @@
       }
       oFile = f; oResult = null;
       oName.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
+      oClearBtn.classList.add("show");
       oBtn.disabled = false; oRes.classList.remove("show"); oProg.hide(); hideErr(oMsg);
     });
 
@@ -1102,7 +1138,7 @@
           const outName = `${base}.pdf`;
           const blob = xhr.response;
           oResult = { blob, name: outName };
-          oFile = null; oInput.value = ""; oName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin";
+          oFile = null; oInput.value = ""; oClearBtn.classList.remove("show"); oName.textContent = "Jarayon yakunlandi — yana fayl tanlashingiz mumkin";
           oProg.finish("Tayyor (100%)");
           oResInfo.textContent = `${outName} · ${(blob.size / 1048576).toFixed(2)} MB`;
           oRes.classList.add("show");
@@ -1139,16 +1175,20 @@
     const mProg = createProgress("m"), mRes = document.getElementById("m-res");
     const mResInfo = document.getElementById("m-res-info");
 
+    const mClearBtn = document.getElementById("m-clear-btn");
     function resetMerge() {
       if (mBusy) return;
       mFiles = []; mResult = null; mInput.value = "";
       mName.textContent = "PDF fayllar tanlanmagan"; mBtn.disabled = true;
+      mClearBtn.classList.remove("show");
       mRes.classList.remove("show"); mProg.hide(); hideErr(mMsg);
     }
+    mClearBtn.addEventListener("click", resetMerge);
 
     bindDrop(mDrop, mPick, mInput, () => mBusy, (files) => {
       mFiles = files; mResult = null;
       mName.textContent = files.length ? `${files.length} ta PDF: ${files.map((x) => x.name).join(", ")}` : "PDF fayllar tanlanmagan";
+      mClearBtn.classList.toggle("show", Boolean(files.length));
       mBtn.disabled = files.length < 2; mRes.classList.remove("show"); mProg.hide(); hideErr(mMsg);
     });
 
@@ -1178,7 +1218,7 @@
         const blob = new Blob([bytes], { type: "application/pdf" });
         const outName = "birlashtirilgan.pdf";
         mResult = { blob, name: outName };
-        mFiles = []; mInput.value = ""; mName.textContent = "Jarayon yakunlandi — yana PDF tanlashingiz mumkin";
+        mFiles = []; mInput.value = ""; mClearBtn.classList.remove("show"); mName.textContent = "Jarayon yakunlandi — yana PDF tanlashingiz mumkin";
         mProg.finish("Tayyor (100%)");
         mResInfo.textContent = `${outName} · ${mFiles.length} ta fayl · ${(blob.size / 1048576).toFixed(2)} MB`;
         mRes.classList.add("show");
