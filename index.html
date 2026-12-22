@@ -396,8 +396,8 @@
       <div class="main-card">
         <!-- 1. ZICHLASH -->
         <div class="tab-pane active" id="pane-compress">
-          <div class="pane-title">Rasmni siqish / PDF obyektlarini ixchamlashtirish</div>
-          <div class="pane-desc">Rasmlarda sifat foizi moslanadi; PDF fayllarda esa (Ghostscript qo‘shilmaguncha) faqat sahifa obyektlari ixchamlanadi.</div>
+          <div class="pane-title">Rasm va PDF siqish</div>
+          <div class="pane-desc">Rasm va PDF hajmini kichraytiring. Natija fayl mazmuniga bog‘liq, ba’zi fayllar deyarli kichraymaydi.</div>
 
           <div class="drop" id="c-drop">
             <svg class="drop-icon-svg" viewBox="0 0 48 48" fill="none">
@@ -629,7 +629,7 @@
                 <span class="menu-title">1. Zichlash</span>
                 <span class="menu-badge">Top</span>
               </div>
-              <div class="menu-sub">Rasm siqish va PDF obyektlari</div>
+              <div class="menu-sub">Rasm va PDF siqish</div>
             </div>
           </div>
           <div class="radio-dot"></div>
@@ -689,7 +689,7 @@
     </div>
 
     <div class="privacy-note">
-      Fayllar doimiy saqlanmaydi: brauzerda ishlanadigan fayllar qurilmangizda qoladi, hujjat konvertatsiyasidagi vaqtinchalik fayllar esa yuborib bo‘lingach darhol o‘chiriladi.
+      Fayllar doimiy saqlanmaydi: brauzerda ishlanadigan fayllar qurilmangizda qoladi, hujjat konvertatsiyasi va PDF siqishda serverga yuborilgan vaqtinchalik fayllar esa yuborib bo‘lingach darhol o‘chiriladi.
     </div>
   </div>
 
@@ -928,47 +928,23 @@
       return [75, 55, 35].includes(pct) ? pct : 55;
     }
 
-    function estimateMbForPct(origMb, pct) {
-      const factor = pct === 75 ? 0.72 : (pct === 55 ? 0.48 : 0.32);
-      return origMb * factor;
-    }
-
     function updateCompressEstimate() {
-      if (!cFile) {
-        cEst.classList.remove("show");
-        cEst.textContent = "";
-        return;
-      }
-
-      const origMb = cFile.size / 1048576;
-      const isPdf = cFile.type === "application/pdf" || cFile.name.toLowerCase().endsWith(".pdf");
-      const mb75 = estimateMbForPct(origMb, 75).toFixed(2);
-      const mb55 = estimateMbForPct(origMb, 55).toFixed(2);
-      const mb35 = estimateMbForPct(origMb, 35).toFixed(2);
-      const curPct = getSelectedCompressPct();
-      const curMb = estimateMbForPct(origMb, curPct).toFixed(2);
-      const savedMb = Math.max(0, origMb - parseFloat(curMb)).toFixed(2);
-
-      cEst.classList.add("show");
-      if (isPdf) {
-        cEst.textContent = `PDF taxminiy hajm (${origMb.toFixed(2)} MB dan · Ghostscript): 75% da ~${mb75} MB · 55% da ~${mb55} MB · 35% da ~${mb35} MB | Tanlangan ${curPct}%: ~${curMb} MB (~${savedMb} MB kamayishi mumkin).`;
-      } else {
-        cEst.textContent = `Rasm taxminiy hajm (${origMb.toFixed(2)} MB dan): 75% da ~${mb75} MB · 55% da ~${mb55} MB · 35% da ~${mb35} MB | Tanlangan ${curPct}%: ~${curMb} MB (~${savedMb} MB kamayishi mumkin).`;
-      }
+      cEst.classList.remove("show");
+      cEst.textContent = "";
     }
 
     function updateCompressMode(file) {
       cQuality.classList.remove("hidden-control");
       if (!file) {
-        cHint.textContent = "3 ta foizdan birini tanlang (75%, 55%, 35%)";
+        cHint.textContent = "Siqish darajasini tanlang";
         cEst.classList.remove("show");
         cEst.textContent = "";
         return;
       }
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        cHint.textContent = "PDF serverdagi Ghostscript orqali tanlangan foizga mos siqiladi";
+        cHint.textContent = "Kuchli siqishda hajm kichikroq, lekin rasm sifati pastroq bo‘ladi";
       } else {
-        cHint.textContent = "Rasm hajmiga qarab 75%, 55% va 35% uchun taxminiy MB pastda ko‘rsatilgan";
+        cHint.textContent = "Foiz qancha kichik bo‘lsa, sifat shuncha past bo‘ladi";
       }
       updateCompressEstimate();
     }
@@ -1400,7 +1376,7 @@ document.addEventListener("click", async (e) => {
   try {
     const fd = new FormData();
     fd.append("file", file);
-    fd.append("quality", el("c-quality").value);
+    fd.append("quality", String(Number(el("c-quality").value) / 100));
     const r = await fetch(CONVERT_URL.replace("/convert", "/compress"), { method: "POST", body: fd });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "Server xatosi " + r.status);
     const blob = await r.blob();
