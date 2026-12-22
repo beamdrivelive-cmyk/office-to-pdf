@@ -151,47 +151,54 @@ async def compress_pdf_endpoint(
     pct = level if level in GS_PROFILES else 55
     pdf_settings, dpi = GS_PROFILES[pct]
 
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp_path = Path(tmpdir)
-        in_pdf = tmp_path / "input.pdf"
-        out_pdf = tmp_path / "compressed.pdf"
-        in_pdf.write_bytes(content)
+    tmp_dir_str = tempfile.mkdtemp(prefix="gs_pdf_")
+    tmp_path = Path(tmp_dir_str)
+    in_pdf = tmp_path / "input.pdf"
+    out_pdf = tmp_path / "compressed.pdf"
+    in_pdf.write_bytes(content)
 
-        cmd = [
-            "gs",
-            "-sDEVICE=pdfwrite",
-            "-dCompatibilityLevel=1.4",
-            f"-dPDFSETTINGS={pdf_settings}",
-            "-dDownsampleColorImages=true",
-            f"-dColorImageResolution={dpi}",
-            "-dDownsampleGrayImages=true",
-            f"-dGrayImageResolution={dpi}",
-            "-dDownsampleMonoImages=true",
-            f"-dMonoImageResolution={dpi}",
-            "-dNOPAUSE",
-            "-dQUIET",
-            "-dBATCH",
-            f"-sOutputFile={out_pdf}",
-            str(in_pdf),
-        ]
+    cmd = [
+        "gs",
+        "-sDEVICE=pdfwrite",
+        "-dCompatibilityLevel=1.4",
+        f"-dPDFSETTINGS={pdf_settings}",
+        "-dDownsampleColorImages=true",
+        f"-dColorImageResolution={dpi}",
+        "-dDownsampleGrayImages=true",
+        f"-dGrayImageResolution={dpi}",
+        "-dDownsampleMonoImages=true",
+        f"-dMonoImageResolution={dpi}",
+        "-dNOPAUSE",
+        "-dQUIET",
+        "-dBATCH",
+        f"-sOutputFile={out_pdf}",
+        str(in_pdf),
+    ]
 
-        try:
-            subprocess.run(cmd, check=True, timeout=90)
-        except subprocess.TimeoutExpired:
-            raise HTTPException(status_code=504, detail="PDF siqish vaqti tugadi.")
-        except subprocess.CalledProcessError:
-            raise HTTPException(status_code=422, detail="PDF faylni siqib bo‘lmadi (parolli yoki buzilgan bo‘lishi mumkin).")
+    try:
+        subprocess.run(cmd, check=True, timeout=90)
+    except FileNotFoundError:
+        cleanup_dir(tmp_dir_str)
+        raise HTTPException(status_code=500, detail="Serverda Ghostscript (gs) topilmadi.")
+    except subprocess.TimeoutExpired:
+        cleanup_dir(tmp_dir_str)
+        raise HTTPException(status_code=504, detail="PDF siqish vaqti tugadi.")
+    except subprocess.CalledProcessError:
+        cleanup_dir(tmp_dir_str)
+        raise HTTPException(status_code=422, detail="PDF faylni siqib bo‘lmadi (parolli yoki buzilgan bo‘lishi mumkin).")
 
-        if not out_pdf.exists():
-            raise HTTPException(status_code=500, detail="Siqilgan PDF yaratilmadi.")
+    if not out_pdf.exists():
+        cleanup_dir(tmp_dir_str)
+        raise HTTPException(status_code=500, detail="Siqilgan PDF yaratilmadi.")
 
-        final_bytes = out_pdf.read_bytes()
-        result_file = tmp_path / f"{Path(filename).stem}_siqilgan.pdf"
-        # Agar siqilgan fayl kattalashib ketsa, asl faylni qaytaramiz
-        result_file.write_bytes(final_bytes if len(final_bytes) < len(content) else content)
+    final_bytes = out_pdf.read_bytes()
+    result_file = tmp_path / f"{Path(filename).stem}_siqilgan.pdf"
+    result_file.write_bytes(final_bytes if len(final_bytes) < len(content) else content)
 
-        return FileResponse(
-            path=str(result_file),
-            media_type="application/pdf",
-            filename=result_file.name,
-        )
+    cleanup_task = BackgroundTask(cleanup_dir, tmp_dir_str)
+    return FileResponse(
+        path=str(result_file),
+        media_type="application/pdf",
+        filename=result_file.name,
+        background=cleanup_task,
+    )
