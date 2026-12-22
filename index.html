@@ -3,164 +3,722 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Office → PDF (1:1 Konverter)</title>
+  <title>TalabaPDF — Hujjat va PDF Markazi</title>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #172033;
+      --surface-hover: #1e293b;
+      --border: rgba(148, 163, 184, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-2: #22d3ee;
+      --ok: #10b981;
+      --err: #f43f5e;
+      --radius: 18px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(99, 102, 241, 0.18), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.12), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      padding: 32px 16px 64px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      animation: appear 0.4s ease both;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
+      gap: 12px;
     }
-    .card {
-      background: var(--card);
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #06101d;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pill {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px;
-      width: 100%;
-      max-width: 480px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      padding: 7px 13px;
+      border-radius: 999px;
     }
-    h1 { font-size: 1.5rem; margin-bottom: 8px; }
-    p { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; line-height: 1.5; }
-    .drop-zone {
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 28px 16px;
-      cursor: pointer;
-      transition: 0.2s;
-      margin-bottom: 18px;
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
     }
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--accent);
-      background: rgba(59, 130, 246, 0.08);
-    }
-    .file-name {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      color: #60a5fa;
-      word-break: break-all;
-    }
-    button {
-      width: 100%;
-      padding: 14px;
+
+    .nav-btn {
       border: none;
-      border-radius: 10px;
-      background: var(--accent);
-      color: white;
-      font-size: 1rem;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
     }
-    button:hover:not(:disabled) { background: var(--accent-hover); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status {
+
+    .nav-btn span.tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #fff;
+      box-shadow: 0 10px 24px -8px rgba(99, 102, 241, 0.7);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: appear 0.25s ease both;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .pane-head {
+      margin-bottom: 18px;
+    }
+
+    .pane-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pane-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .drop {
+      border: 1.5px dashed rgba(148, 163, 184, 0.3);
+      background: var(--surface-2);
+      border-radius: 15px;
+      padding: 32px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .drop:hover,
+    .drop.over {
+      border-color: var(--primary-2);
+      background: rgba(34, 211, 238, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .drop-main {
+      font-size: 15.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .drop-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .meta {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+
+    .bar {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #06101d;
+      font-weight: 700;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -8px rgba(34, 211, 238, 0.55);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .msg {
       margin-top: 16px;
-      font-size: 0.9rem;
-      min-height: 20px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      display: none;
     }
-    .error { color: #f87171; }
-    .success { color: #4ade80; }
+
+    .msg.show {
+      display: block;
+    }
+
+    .msg.info {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #e0e7ff;
+    }
+
+    .msg.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+
+    .msg.err {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Word / Excel / PPTX → PDF</h1>
-    <p>Grafiklar, jadvallar va slayd dizaynlarini buzmasdan asl ko‘rinishida PDFga aylantiring.</p>
-
-    <div class="drop-zone" id="dropZone">
-      <div>Faylni shu yerga tashlang yoki tanlash uchun bosing</div>
-      <div class="file-name" id="fileName">Qo‘llab-quvvatlanadi: .docx, .xlsx, .pptx</div>
-      <input type="file" id="fileInput" accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden />
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">P</div>
+        <div>
+          <div class="brand-title">TalabaPDF</div>
+          <div class="brand-sub">O‘qish, referat va hujjatlar uchun qulay vositalar</div>
+        </div>
+      </div>
+      <div class="pill">Maksimal yuklama: 20 MB</div>
     </div>
 
-    <button id="convertBtn" disabled>PDFga aylantirish</button>
-    <div class="status" id="status"></div>
+    <div class="nav">
+      <button class="nav-btn active" data-pane="compress">
+        <span>1. Zichlash</span>
+        <span class="tag">Eng ko‘p izlanadi</span>
+      </button>
+      <button class="nav-btn" data-pane="img2pdf">
+        <span>2. Rasm → PDF</span>
+        <span class="tag">Konspekt / rasm</span>
+      </button>
+      <button class="nav-btn" data-pane="office2pdf">
+        <span>3. Office → PDF</span>
+        <span class="tag">DOCX · PPTX · XLSX</span>
+      </button>
+      <button class="nav-btn" data-pane="merge">
+        <span>4. PDF qo‘shish</span>
+        <span class="tag">Bir nechta PDF</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <!-- 1. ZICHLASH -->
+      <div class="tab-pane active" id="pane-compress">
+        <div class="pane-head">
+          <div class="pane-title">Fayl hajmini kichraytirish (Zichlash)</div>
+          <div class="pane-desc">Topshiriq yoki portalga yuklash uchun rasm yoki PDF hajmini ixchamlashtiring.</div>
+        </div>
+        <div class="drop" id="c-drop">
+          <div class="drop-main">Rasm (JPG/PNG) yoki PDF faylni tanlang</div>
+          <div class="drop-sub">Faylni bosing yoki shu maydonga tortib tashlang</div>
+          <input type="file" id="c-input" accept="image/jpeg,image/png,image/webp,application/pdf" />
+        </div>
+        <div class="meta" id="c-meta">Fayl tanlanmagan</div>
+        <div class="bar">
+          <div class="field">
+            <label for="c-quality">Daraja:</label>
+            <select id="c-quality">
+              <option value="0.75">Yengil (aniqroq, 75%)</option>
+              <option value="0.55" selected>O‘rta (tavsiya etiladi, 55%)</option>
+              <option value="0.35">Kuchli (kichik hajm, 35%)</option>
+            </select>
+          </div>
+          <button class="btn" id="c-btn" disabled>Zichlab yuklab olish</button>
+        </div>
+        <div class="msg" id="c-msg"></div>
+      </div>
+
+      <!-- 2. RASM -> PDF -->
+      <div class="tab-pane" id="pane-img2pdf">
+        <div class="pane-head">
+          <div class="pane-title">Rasmlarni bitta PDFga yig‘ish</div>
+          <div class="pane-desc">Bir nechta rasmni tanlang — tartib bilan bitta PDF faylga aylantiriladi.</div>
+        </div>
+        <div class="drop" id="i-drop">
+          <div class="drop-main">Bir yoki bir nechta rasmni tanlang</div>
+          <div class="drop-sub">JPG, PNG yoki WEBP formatidagi rasmlar</div>
+          <input type="file" id="i-input" accept="image/jpeg,image/png,image/webp" multiple />
+        </div>
+        <div class="meta" id="i-meta">Rasmlar tanlanmagan</div>
+        <div class="bar">
+          <div class="field">
+            <label for="i-page">Sahifa:</label>
+            <select id="i-page">
+              <option value="fit">Rasm o‘lchamiga mos</option>
+              <option value="a4">A4 sahifaga joylashtirish</option>
+            </select>
+          </div>
+          <button class="btn" id="i-btn" disabled>PDF yaratish</button>
+        </div>
+        <div class="msg" id="i-msg"></div>
+      </div>
+
+      <!-- 3. OFFICE -> PDF -->
+      <div class="tab-pane" id="pane-office2pdf">
+        <div class="pane-head">
+          <div class="pane-title">Word, Excel va PowerPoint → PDF</div>
+          <div class="pane-desc">Mustaqil ish, slayd yoki jadvalni PDF ko‘rinishida saqlang.</div>
+        </div>
+        <div class="drop" id="o-drop">
+          <div class="drop-main">.docx, .pptx yoki .xlsx faylni tanlang</div>
+          <div class="drop-sub">Maksimal hajm: 20 MB</div>
+          <input type="file" id="o-input" accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx" />
+        </div>
+        <div class="meta" id="o-meta">Fayl tanlanmagan</div>
+        <div class="bar">
+          <div class="field">LibreOffice server orqali konvertatsiya</div>
+          <button class="btn" id="o-btn" disabled>PDFga o‘tkazish</button>
+        </div>
+        <div class="msg" id="o-msg"></div>
+      </div>
+
+      <!-- 4. PDF QO'SHISH -->
+      <div class="tab-pane" id="pane-merge">
+        <div class="pane-head">
+          <div class="pane-title">Bir nechta PDF faylni birlashtirish</div>
+          <div class="pane-desc">2 va undan ortiq PDF faylni tanlab, bitta yaxlit PDF qiling.</div>
+        </div>
+        <div class="drop" id="m-drop">
+          <div class="drop-main">Kamida 2 ta PDF faylni tanlang</div>
+          <div class="drop-sub">Tanlangan tartibda ketma-ket birlashtiriladi</div>
+          <input type="file" id="m-input" accept="application/pdf" multiple />
+        </div>
+        <div class="meta" id="m-meta">PDF fayllar tanlanmagan</div>
+        <div class="bar">
+          <div class="field">Brauzerda tez birlashtiriladi</div>
+          <button class="btn" id="m-btn" disabled>Birlashtirib yuklash</button>
+        </div>
+        <div class="msg" id="m-msg"></div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const API_URL = "http://127.0.0.1:8000/convert";
+    const CONVERT_URL = "https://office-to-pdf-ds37.onrender.com/convert";
+    const MAX_BYTES = 20 * 1024 * 1024;
 
-    const dropZone = document.getElementById("dropZone");
-    const fileInput = document.getElementById("fileInput");
-    const fileNameEl = document.getElementById("fileName");
-    const convertBtn = document.getElementById("convertBtn");
-    const statusEl = document.getElementById("status");
-
-    let selectedFile = null;
-
-    dropZone.addEventListener("click", () => fileInput.click());
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("dragover");
-    });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("dragover");
-      if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
-    });
-    fileInput.addEventListener("change", () => {
-      if (fileInput.files.length) setFile(fileInput.files[0]);
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("pane-" + btn.dataset.pane).classList.add("active");
+      });
     });
 
-    function setFile(file) {
-      selectedFile = file;
-      fileNameEl.textContent = file.name;
-      convertBtn.disabled = false;
-      statusEl.textContent = "";
-      statusEl.className = "status";
+    function showMsg(el, type, text) {
+      el.className = "msg show " + type;
+      el.textContent = text;
     }
 
-    convertBtn.addEventListener("click", async () => {
-      if (!selectedFile) return;
+    function saveBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
 
-      convertBtn.disabled = true;
-      statusEl.className = "status";
-      statusEl.textContent = "Aylantirilmoqda... (grafiklar ko‘p bo‘lsa biroz kutishingiz mumkin)";
+    function bindDrop(dropEl, inputEl, cb) {
+      dropEl.addEventListener("click", () => inputEl.click());
+      ["dragenter", "dragover"].forEach((ev) => {
+        dropEl.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropEl.classList.add("over");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        dropEl.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropEl.classList.remove("over");
+        });
+      });
+      dropEl.addEventListener("drop", (e) => {
+        if (e.dataTransfer.files.length) {
+          inputEl.files = e.dataTransfer.files;
+          cb(Array.from(e.dataTransfer.files));
+        }
+      });
+      inputEl.addEventListener("change", () => cb(Array.from(inputEl.files || [])));
+    }
 
-      const formData = new FormData();
-      formData.append("file", selectedFile);
+    function readDataUrl(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function readImg(src) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = rej;
+        img.src = src;
+      });
+    }
+
+    // 1. Zichlash
+    let cFile = null;
+    const cDrop = document.getElementById("c-drop");
+    const cInput = document.getElementById("c-input");
+    const cMeta = document.getElementById("c-meta");
+    const cBtn = document.getElementById("c-btn");
+    const cMsg = document.getElementById("c-msg");
+
+    bindDrop(cDrop, cInput, (files) => {
+      const f = files[0];
+      if (!f) return;
+      cFile = f;
+      cMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
+      cBtn.disabled = false;
+      cMsg.className = "msg";
+    });
+
+    cBtn.addEventListener("click", async () => {
+      if (!cFile) return;
+      cBtn.disabled = true;
+      const q = parseFloat(document.getElementById("c-quality").value);
+      showMsg(cMsg, "info", "Zichlashtirilmoqda...");
 
       try {
-        const res = await fetch(API_URL, { method: "POST", body: formData });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.detail || "Serverda xatolik yuz berdi.");
+        if (cFile.type.startsWith("image/")) {
+          const img = await readImg(await readDataUrl(cFile));
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          canvas.getContext("2d").drawImage(img, 0, 0);
+          const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
+          const base = cFile.name.replace(/\.[^/.]+$/, "");
+          saveBlob(blob, `${base}_zichlangan.jpg`);
+          showMsg(
+            cMsg,
+            "ok",
+            `Tayyor! ${(cFile.size / 1048576).toFixed(2)} MB → ${(blob.size / 1048576).toFixed(2)} MB`
+          );
+        } else if (cFile.type === "application/pdf") {
+          const { PDFDocument } = PDFLib;
+          const src = await PDFDocument.load(await cFile.arrayBuffer(), { ignoreEncryption: true });
+          const out = await PDFDocument.create();
+          const pages = await out.copyPages(src, src.getPageIndices());
+          pages.forEach((p) => out.addPage(p));
+          const bytes = await out.save({ useObjectStreams: true });
+          const blob = new Blob([bytes], { type: "application/pdf" });
+          const base = cFile.name.replace(/\.[^/.]+$/, "");
+          saveBlob(blob, `${base}_zichlangan.pdf`);
+          showMsg(
+            cMsg,
+            "ok",
+            `Tayyor! ${(cFile.size / 1048576).toFixed(2)} MB → ${(blob.size / 1048576).toFixed(2)} MB`
+          );
+        } else {
+          throw new Error("Faqat rasm yoki PDF fayl tanlang.");
+        }
+      } catch (e) {
+        showMsg(cMsg, "err", `Xatolik: ${e.message}`);
+      } finally {
+        cBtn.disabled = false;
+      }
+    });
+
+    // 2. Rasm -> PDF
+    let iFiles = [];
+    const iDrop = document.getElementById("i-drop");
+    const iInput = document.getElementById("i-input");
+    const iMeta = document.getElementById("i-meta");
+    const iBtn = document.getElementById("i-btn");
+    const iMsg = document.getElementById("i-msg");
+
+    bindDrop(iDrop, iInput, (files) => {
+      iFiles = files;
+      iMeta.textContent = files.length
+        ? `${files.length} ta rasm: ${files.map((x) => x.name).join(", ")}`
+        : "Rasmlar tanlanmagan";
+      iBtn.disabled = !files.length;
+      iMsg.className = "msg";
+    });
+
+    iBtn.addEventListener("click", async () => {
+      if (!iFiles.length) return;
+      iBtn.disabled = true;
+      showMsg(iMsg, "info", "PDFga yig‘ilmoqda...");
+
+      try {
+        const { PDFDocument } = PDFLib;
+        const doc = await PDFDocument.create();
+        const mode = document.getElementById("i-page").value;
+
+        for (const f of iFiles) {
+          const img = await readImg(await readDataUrl(f));
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          canvas.getContext("2d").drawImage(img, 0, 0);
+          const jpgBytes = await fetch(canvas.toDataURL("image/jpeg", 0.92)).then((r) =>
+            r.arrayBuffer()
+          );
+          const emb = await doc.embedJpg(jpgBytes);
+
+          if (mode === "a4") {
+            const page = doc.addPage([595.28, 841.89]);
+            const pad = 28;
+            const scale = Math.min(
+              (page.getWidth() - pad * 2) / emb.width,
+              (page.getHeight() - pad * 2) / emb.height
+            );
+            const w = emb.width * scale;
+            const h = emb.height * scale;
+            page.drawImage(emb, {
+              x: (page.getWidth() - w) / 2,
+              y: (page.getHeight() - h) / 2,
+              width: w,
+              height: h,
+            });
+          } else {
+            const page = doc.addPage([emb.width, emb.height]);
+            page.drawImage(emb, { x: 0, y: 0, width: emb.width, height: emb.height });
+          }
         }
 
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = selectedFile.name.replace(/\.[^.]+$/, "") + ".pdf";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-
-        statusEl.className = "status success";
-        statusEl.textContent = "Tayyor! PDF yuklab olindi.";
-      } catch (err) {
-        statusEl.className = "status error";
-        statusEl.textContent = "Xato: " + err.message;
+        const bytes = await doc.save();
+        saveBlob(new Blob([bytes], { type: "application/pdf" }), "talaba_rasmlar.pdf");
+        showMsg(iMsg, "ok", "PDF tayyor va yuklab olindi!");
+      } catch (e) {
+        showMsg(iMsg, "err", `Xatolik: ${e.message}`);
       } finally {
-        convertBtn.disabled = false;
+        iBtn.disabled = false;
+      }
+    });
+
+    // 3. Office -> PDF
+    let oFile = null;
+    const oDrop = document.getElementById("o-drop");
+    const oInput = document.getElementById("o-input");
+    const oMeta = document.getElementById("o-meta");
+    const oBtn = document.getElementById("o-btn");
+    const oMsg = document.getElementById("o-msg");
+
+    bindDrop(oDrop, oInput, (files) => {
+      const f = files[0];
+      if (!f) return;
+      if (f.size > MAX_BYTES) {
+        oFile = null;
+        oBtn.disabled = true;
+        oMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
+        showMsg(oMsg, "err", "Fayl 20 MB dan oshmasligi kerak.");
+        return;
+      }
+      oFile = f;
+      oMeta.textContent = `${f.name} (${(f.size / 1048576).toFixed(2)} MB)`;
+      oBtn.disabled = false;
+      oMsg.className = "msg";
+    });
+
+    oBtn.addEventListener("click", async () => {
+      if (!oFile) return;
+      oBtn.disabled = true;
+      showMsg(oMsg, "info", "Konvertatsiya qilinmoqda... Server uyg‘onayotgan bo‘lsa, biroz kuting.");
+
+      try {
+        const fd = new FormData();
+        fd.append("file", oFile);
+        const res = await fetch(CONVERT_URL, { method: "POST", body: fd });
+        if (!res.ok) throw new Error((await res.text()) || `Xato: ${res.status}`);
+        const blob = await res.blob();
+        const base = oFile.name.replace(/\.[^/.]+$/, "");
+        saveBlob(blob, `${base}.pdf`);
+        showMsg(oMsg, "ok", `Tayyor! ${base}.pdf yuklab olindi.`);
+      } catch (e) {
+        showMsg(oMsg, "err", `Xatolik: ${e.message}`);
+      } finally {
+        oBtn.disabled = false;
+      }
+    });
+
+    // 4. PDF qo'shish
+    let mFiles = [];
+    const mDrop = document.getElementById("m-drop");
+    const mInput = document.getElementById("m-input");
+    const mMeta = document.getElementById("m-meta");
+    const mBtn = document.getElementById("m-btn");
+    const mMsg = document.getElementById("m-msg");
+
+    bindDrop(mDrop, mInput, (files) => {
+      mFiles = files;
+      mMeta.textContent = files.length
+        ? `${files.length} ta PDF: ${files.map((x) => x.name).join(", ")}`
+        : "PDF fayllar tanlanmagan";
+      mBtn.disabled = files.length < 2;
+      mMsg.className = "msg";
+    });
+
+    mBtn.addEventListener("click", async () => {
+      if (mFiles.length < 2) return;
+      mBtn.disabled = true;
+      showMsg(mMsg, "info", "PDF fayllar birlashtirilmoqda...");
+
+      try {
+        const { PDFDocument } = PDFLib;
+        const merged = await PDFDocument.create();
+        for (const f of mFiles) {
+          const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+          const pages = await merged.copyPages(src, src.getPageIndices());
+          pages.forEach((p) => merged.addPage(p));
+        }
+        const bytes = await merged.save();
+        saveBlob(new Blob([bytes], { type: "application/pdf" }), "birlashtirilgan.pdf");
+        showMsg(mMsg, "ok", "Barcha PDFlar bitta faylga birlashtirildi!");
+      } catch (e) {
+        showMsg(mMsg, "err", `Xatolik: ${e.message}`);
+      } finally {
+        mBtn.disabled = false;
       }
     });
   </script>
