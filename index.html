@@ -16,16 +16,10 @@
       --muted: #8b9bb4;
       --accent-a: #6366f1;
       --accent-b: #06b6d4;
-      --ok: #10b981;
-      --err: #f43f5e;
       --radius: 18px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
@@ -39,7 +33,6 @@
       overflow-x: hidden;
     }
 
-    /* Yengil fon qor yog'ishi */
     #snow-layer {
       position: fixed;
       inset: 0;
@@ -84,45 +77,24 @@
       margin-bottom: 20px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .brand { display: flex; align-items: center; gap: 11px; }
 
     .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 38px; height: 38px; border-radius: 11px;
       background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #050b14;
-      font-size: 17px;
+      display: grid; place-items: center;
+      font-weight: 800; color: #050b14; font-size: 17px;
     }
 
-    .brand-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
+    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12.5px; color: var(--muted); }
 
     .pill {
-      font-size: 12px;
-      color: #cbd5e1;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
+      font-size: 12px; color: #cbd5e1;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px;
     }
 
-    /* Asosiy 2 ustunli tuzilma */
     .workspace {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 330px;
@@ -138,27 +110,11 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
-    .tab-pane {
-      display: none;
-      animation: appear 0.22s ease both;
-    }
+    .tab-pane { display: none; animation: appear 0.22s ease both; }
+    .tab-pane.active { display: block; }
 
-    .tab-pane.active {
-      display: block;
-    }
-
-    .pane-title {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 5px;
-    }
-
-    .pane-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 20px;
-    }
+    .pane-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; }
+    .pane-desc { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
 
     .drop {
       border: 1.5px dashed rgba(148, 163, 184, 0.24);
@@ -170,140 +126,60 @@
       transition: all 0.2s ease;
     }
 
-    .drop:hover,
-    .drop.over {
+    .drop:hover, .drop.over {
       border-color: rgba(56, 189, 248, 0.7);
       background: rgba(14, 165, 233, 0.06);
       box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
     }
 
-    .drop-icon-svg {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 12px;
-      display: block;
-    }
-
-    .drop-main {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .drop-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
+    .drop-icon-svg { width: 44px; height: 44px; margin: 0 auto 12px; display: block; }
+    .drop-main { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .drop-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
 
     .pick-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface-3);
-      color: #e2e8f0;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--surface-3); color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.18s ease, border-color 0.18s ease;
+      padding: 8px 14px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
 
-    .pick-btn:hover {
-      background: #1e2942;
-      border-color: rgba(148, 163, 184, 0.4);
-    }
+    .pick-btn:hover { background: #1e2942; border-color: rgba(148, 163, 184, 0.4); }
+    input[type="file"] { display: none; }
 
-    input[type="file"] {
-      display: none;
-    }
-
-    /* Pastki qator: chapda tanlangan fayl, o'ngda amal tugmasi */
     .bottom-strip {
       margin-top: 18px;
       padding: 14px 16px;
       border-radius: 14px;
       background: rgba(18, 25, 43, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
     }
 
-    .file-summary {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-      flex: 1;
-    }
+    .file-summary { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
 
     .file-thumb {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--surface-3);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      color: var(--muted);
-      flex-shrink: 0;
-      font-size: 15px;
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--surface-3); border: 1px solid var(--border);
+      display: grid; place-items: center; color: var(--muted); flex-shrink: 0; font-size: 15px;
     }
 
-    .file-text-wrap {
-      min-width: 0;
-    }
+    .file-text-wrap { min-width: 0; }
+    .file-name { font-size: 13px; font-weight: 600; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .file-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: #e2e8f0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .file-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .right-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .right-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     select {
-      background: var(--surface-3);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      outline: none;
+      background: var(--surface-3); color: var(--text);
+      border: 1px solid var(--border); padding: 9px 11px;
+      border-radius: 10px; font-size: 12.5px; outline: none;
     }
 
     .action-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 11px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer;
       background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
                   linear-gradient(135deg, #6366f1, #22d3ee) border-box;
       border: 1.5px solid transparent;
@@ -311,77 +187,38 @@
       transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
-    .action-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 0 26px rgba(56, 189, 248, 0.34);
-    }
-
-    .action-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+    .action-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 26px rgba(56, 189, 248, 0.34); }
+    .action-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
 
     .btn-ghost {
-      background: var(--surface-3);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      padding: 10px 15px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--surface-3); color: #e2e8f0;
+      border: 1px solid var(--border); padding: 10px 15px;
+      border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
-    .btn-ghost:hover {
-      background: #202b47;
-    }
+    .btn-ghost:hover { background: #202b47; }
 
     .spinner {
-      width: 15px;
-      height: 15px;
+      width: 15px; height: 15px;
       border: 2px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: none;
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
     }
 
-    .action-btn.loading .spinner {
-      display: inline-block;
-    }
+    .action-btn.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* O'ng tomondagi vertikal bo'lim kartochkalari */
-    .side-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
+    .side-menu { display: flex; flex-direction: column; gap: 11px; }
 
     .menu-card {
-      width: 100%;
-      text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 14px 16px;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: all 0.2s ease;
+      width: 100%; text-align: left;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 15px; padding: 14px 16px; color: var(--text);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; transition: all 0.2s ease;
     }
 
-    .menu-card:hover {
-      background: var(--surface-2);
-      border-color: rgba(148, 163, 184, 0.28);
-    }
+    .menu-card:hover { background: var(--surface-2); border-color: rgba(148, 163, 184, 0.28); }
 
     .menu-card.active {
       background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
@@ -390,252 +227,75 @@
       box-shadow: 0 0 24px rgba(56, 189, 248, 0.16);
     }
 
-    .menu-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .menu-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .menu-ico {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--surface-3);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      color: #cbd5e1;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--surface-3); border: 1px solid rgba(148, 163, 184, 0.14);
+      display: grid; place-items: center; font-size: 15px; color: #cbd5e1; flex-shrink: 0;
     }
 
-    .menu-card.active .menu-ico {
-      color: #38bdf8;
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-
-    .menu-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .menu-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #f1f5f9;
-    }
-
-    .menu-badge {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-    }
-
-    .menu-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 210px;
-    }
+    .menu-card.active .menu-ico { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
+    .menu-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .menu-title { font-size: 14px; font-weight: 700; color: #f1f5f9; }
+    .menu-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .menu-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
 
     .radio-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
+      width: 18px; height: 18px; border-radius: 50%;
       border: 1.5px solid rgba(148, 163, 184, 0.35);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      display: grid; place-items: center; flex-shrink: 0;
     }
 
-    .menu-card.active .radio-dot {
-      border-color: #38bdf8;
-    }
+    .menu-card.active .radio-dot { border-color: #38bdf8; }
+    .menu-card.active .radio-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; }
 
-    .menu-card.active .radio-dot::after {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #38bdf8;
-    }
-
-    /* Foiz progress-bar */
     .progress-box {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 13px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: none;
+      margin-top: 16px; padding: 14px 16px; border-radius: 13px;
+      background: var(--surface-2); border: 1px solid var(--border); display: none;
     }
 
-    .progress-box.show {
-      display: block;
-      animation: appear 0.2s ease both;
-    }
+    .progress-box.show { display: block; animation: appear 0.2s ease both; }
+    .progress-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; margin-bottom: 8px; color: #e2e8f0; }
+    .progress-pct { font-weight: 700; color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 9px; border-radius: 999px; background: #070b14; overflow: hidden; }
+    .progress-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-a), var(--accent-b)); transition: width 0.22s ease; }
 
-    .progress-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      margin-bottom: 8px;
-      color: #e2e8f0;
-    }
-
-    .progress-pct {
-      font-weight: 700;
-      color: #38bdf8;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 9px;
-      border-radius: 999px;
-      background: #070b14;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
-      transition: width 0.22s ease;
-    }
-
-    /* Natija oynasi */
     .result-box {
-      margin-top: 16px;
-      padding: 16px 18px;
-      border-radius: 14px;
-      background: rgba(16, 185, 129, 0.09);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      display: none;
+      margin-top: 16px; padding: 16px 18px; border-radius: 14px;
+      background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(16, 185, 129, 0.35); display: none;
     }
 
-    .result-box.show {
-      display: block;
-      animation: appear 0.25s ease both;
-    }
+    .result-box.show { display: block; animation: appear 0.25s ease both; }
+    .result-head { font-weight: 700; color: #6ee7b7; font-size: 14px; margin-bottom: 5px; }
+    .result-info { font-size: 12.5px; color: #d1fae5; margin-bottom: 12px; word-break: break-word; }
+    .result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-    .result-head {
-      font-weight: 700;
-      color: #6ee7b7;
-      font-size: 14px;
-      margin-bottom: 5px;
-    }
+    .msg { margin-top: 14px; padding: 12px 15px; border-radius: 12px; font-size: 13px; display: none; }
+    .msg.show { display: block; }
+    .msg.err { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); color: #fecdd3; }
 
-    .result-info {
-      font-size: 12.5px;
-      color: #d1fae5;
-      margin-bottom: 12px;
-      word-break: break-word;
-    }
-
-    .result-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .msg {
-      margin-top: 14px;
-      padding: 12px 15px;
-      border-radius: 12px;
-      font-size: 13px;
-      display: none;
-    }
-
-    .msg.show {
-      display: block;
-    }
-
-    .msg.err {
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      color: #fecdd3;
-    }
-
-    /* Pastki 3 qadam va maxfiylik */
-    .steps-grid {
-      margin-top: 22px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-
-    .step-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 15px 16px;
-    }
-
-    .step-num {
-      font-size: 11px;
-      font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 4px;
-    }
-
-    .step-t {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .step-d {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    .steps-grid { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .step-box { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 15px 16px; }
+    .step-num { font-size: 11px; font-weight: 700; color: #38bdf8; margin-bottom: 4px; }
+    .step-t { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .step-d { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
     .privacy-note {
-      margin-top: 14px;
-      padding: 13px 16px;
-      border-radius: 13px;
-      background: rgba(13, 18, 32, 0.8);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
+      margin-top: 14px; padding: 13px 16px; border-radius: 13px;
+      background: rgba(13, 18, 32, 0.8); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5;
     }
 
     @media (max-width: 900px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-      .menu-sub {
-        max-width: none;
-        white-space: normal;
-      }
+      .workspace { grid-template-columns: 1fr; }
+      .menu-sub { max-width: none; white-space: normal; }
     }
 
     @media (max-width: 700px) {
-      .steps-grid {
-        grid-template-columns: 1fr;
-      }
-      .bottom-strip {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .right-actions,
-      .action-btn {
-        width: 100%;
-      }
+      .steps-grid { grid-template-columns: 1fr; }
+      .bottom-strip { flex-direction: column; align-items: stretch; }
+      .right-actions, .action-btn { width: 100%; }
     }
   </style>
 </head>
@@ -655,12 +315,11 @@
     </div>
 
     <div class="workspace">
-      <!-- CHAP TOMON: ASOSIY ISH KARTOSHKASI -->
       <div class="main-card">
         <!-- 1. ZICHLASH -->
         <div class="tab-pane active" id="pane-compress">
           <div class="pane-title">Faylni zichlash (Siqish)</div>
-          <div class="pane-desc">Odatda bir necha soniya oladi (katta fayllarda biroz ko‘proq vaqt ketishi mumkin).</div>
+          <div class="pane-desc">Odatda bir necha soniya oladi. Rasm sifati moslanadi; PDF fayllarda esa sahifa obyektlari ixchamlanadi.</div>
 
           <div class="drop" id="c-drop">
             <svg class="drop-icon-svg" viewBox="0 0 48 48" fill="none">
@@ -669,7 +328,7 @@
               <path d="M24 21V33M24 33L19 28M24 33L29 28" stroke="#a5f3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <div class="drop-main">Faylni tanlang yoki shu yerga tashlang</div>
-            <div class="drop-sub">JPG, PNG, WEBP rasm yoki PDF fayl</div>
+            <div class="drop-sub">JPG, PNG, WEBP rasm yoki parolsiz PDF fayl</div>
             <button type="button" class="pick-btn" id="c-pick-btn">↑ Faylni tanlash</button>
             <input type="file" id="c-input" accept="image/jpeg,image/png,image/webp,application/pdf" />
           </div>
@@ -679,7 +338,7 @@
               <div class="file-thumb">🗜️</div>
               <div class="file-text-wrap">
                 <div class="file-name" id="c-name">Fayl tanlanmagan</div>
-                <div class="file-sub" id="c-sub">Odatda bir necha soniya oladi</div>
+                <div class="file-sub">Odatda bir necha soniya oladi</div>
               </div>
             </div>
             <div class="right-actions">
@@ -700,9 +359,7 @@
               <span id="c-prog-label">Jarayon boshlanmoqda...</span>
               <span class="progress-pct" id="c-prog-pct">0%</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="c-prog-fill"></div>
-            </div>
+            <div class="progress-track"><div class="progress-fill" id="c-prog-fill"></div></div>
           </div>
 
           <div class="result-box" id="c-res">
@@ -759,9 +416,7 @@
               <span id="i-prog-label">Jarayon boshlanmoqda...</span>
               <span class="progress-pct" id="i-prog-pct">0%</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="i-prog-fill"></div>
-            </div>
+            <div class="progress-track"><div class="progress-fill" id="i-prog-fill"></div></div>
           </div>
 
           <div class="result-box" id="i-res">
@@ -814,9 +469,7 @@
               <span id="o-prog-label">Jarayon boshlanmoqda...</span>
               <span class="progress-pct" id="o-prog-pct">0%</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="o-prog-fill"></div>
-            </div>
+            <div class="progress-track"><div class="progress-fill" id="o-prog-fill"></div></div>
           </div>
 
           <div class="result-box" id="o-res">
@@ -834,14 +487,14 @@
         <!-- 4. BIRLASHTIRISH -->
         <div class="tab-pane" id="pane-merge">
           <div class="pane-title">Bir nechta PDF faylni birlashtirish</div>
-          <div class="pane-desc">Odatda bir necha soniya oladi. 2 va undan ortiq PDF faylni bitta hujjatga qo‘shing.</div>
+          <div class="pane-desc">Odatda bir necha soniya oladi. 2 va undan ortiq parolsiz PDF faylni bitta hujjatga qo‘shing.</div>
 
           <div class="drop" id="m-drop">
             <svg class="drop-icon-svg" viewBox="0 0 48 48" fill="none">
               <path d="M17 25L27.5 14.5C29.7091 12.2909 33.2909 12.2909 35.5 14.5C37.7091 16.7091 37.7091 20.2909 35.5 22.5L22.5 35.5C18.9101 39.0899 13.0899 39.0899 9.5 35.5C5.91015 31.9101 5.91015 26.0899 9.5 22.5L21 11" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
             <div class="drop-main">PDF fayllarni tanlang yoki shu yerga tashlang</div>
-            <div class="drop-sub">Kamida 2 ta PDF fayl tanlang</div>
+            <div class="drop-sub">Kamida 2 ta parolsiz PDF fayl tanlang</div>
             <button type="button" class="pick-btn" id="m-pick-btn">↑ Faylni tanlash</button>
             <input type="file" id="m-input" accept="application/pdf" multiple />
           </div>
@@ -867,9 +520,7 @@
               <span id="m-prog-label">Jarayon boshlanmoqda...</span>
               <span class="progress-pct" id="m-prog-pct">0%</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="m-prog-fill"></div>
-            </div>
+            <div class="progress-track"><div class="progress-fill" id="m-prog-fill"></div></div>
           </div>
 
           <div class="result-box" id="m-res">
@@ -885,7 +536,6 @@
         </div>
       </div>
 
-      <!-- O'NG TOMON: VERTIKAL BO'LIM KARTOSHKALARI -->
       <div class="side-menu">
         <button type="button" class="menu-card active" data-pane="compress">
           <div class="menu-left">
@@ -936,7 +586,6 @@
       </div>
     </div>
 
-    <!-- 3 QADAMDA QANDAY ISHLAYDI -->
     <div class="steps-grid">
       <div class="step-box">
         <div class="step-num">1-QADAM</div>
@@ -964,7 +613,6 @@
     const CONVERT_URL = "https://office-to-pdf-ds37.onrender.com/convert";
     const MAX_BYTES = 20 * 1024 * 1024;
 
-    // Yengil fon qori
     (function initSnow() {
       const layer = document.getElementById("snow-layer");
       for (let i = 0; i < 28; i++) {
@@ -975,7 +623,6 @@
         const duration = 10 + Math.random() * 11;
         const delay = -(Math.random() * duration);
         const drift = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 18);
-
         f.style.width = `${size}px`;
         f.style.height = `${size}px`;
         f.style.left = `${left}%`;
@@ -987,7 +634,6 @@
       }
     })();
 
-    // O'ng kartochka menyu almashuvi
     document.querySelectorAll(".menu-card").forEach((card) => {
       card.addEventListener("click", () => {
         document.querySelectorAll(".menu-card").forEach((c) => c.classList.remove("active"));
@@ -1012,9 +658,7 @@
         if (text) labelEl.textContent = text;
       }
 
-      function finish(text = "100% tayyor!") {
-        setPct(100, text);
-      }
+      function finish(text = "100% tayyor!") { setPct(100, text); }
 
       function hide() {
         box.classList.remove("show");
@@ -1034,15 +678,8 @@
       if (label) label.textContent = isLoading ? "Kutib turing..." : idleText;
     }
 
-    function showErr(el, text) {
-      el.className = "msg show err";
-      el.textContent = text;
-    }
-
-    function hideErr(el) {
-      el.className = "msg";
-      el.textContent = "";
-    }
+    function showErr(el, text) { el.className = "msg show err"; el.textContent = text; }
+    function hideErr(el) { el.className = "msg"; el.textContent = ""; }
 
     function saveBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
@@ -1056,24 +693,13 @@
     }
 
     function bindDrop(dropEl, pickBtn, inputEl, cb) {
-      dropEl.addEventListener("click", (e) => {
-        if (e.target !== pickBtn) inputEl.click();
-      });
-      pickBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        inputEl.click();
-      });
+      dropEl.addEventListener("click", (e) => { if (e.target !== pickBtn) inputEl.click(); });
+      pickBtn.addEventListener("click", (e) => { e.stopPropagation(); inputEl.click(); });
       ["dragenter", "dragover"].forEach((ev) => {
-        dropEl.addEventListener(ev, (e) => {
-          e.preventDefault();
-          dropEl.classList.add("over");
-        });
+        dropEl.addEventListener(ev, (e) => { e.preventDefault(); dropEl.classList.add("over"); });
       });
       ["dragleave", "drop"].forEach((ev) => {
-        dropEl.addEventListener(ev, (e) => {
-          e.preventDefault();
-          dropEl.classList.remove("over");
-        });
+        dropEl.addEventListener(ev, (e) => { e.preventDefault(); dropEl.classList.remove("over"); });
       });
       dropEl.addEventListener("drop", (e) => {
         if (e.dataTransfer.files.length) {
@@ -1099,6 +725,49 @@
         img.onload = () => res(img);
         img.onerror = rej;
         img.src = src;
+      });
+    }
+
+    function drawOnWhiteCanvas(img) {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      return canvas;
+    }
+
+    async function loadUnencryptedPdf(arrayBuffer) {
+      const { PDFDocument } = PDFLib;
+      try {
+        return await PDFDocument.load(arrayBuffer);
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : "");
+        if (msg.toLowerCase().includes("encrypt")) {
+          throw new Error("Parol bilan himoyalangan PDF fayllarni avval paroldan yechib yuklang.");
+        }
+        throw err;
+      }
+    }
+
+    function parseErrorBlob(blob, fallbackStatus) {
+      return new Promise((resolve) => {
+        if (!blob) return resolve(`Xatolik kodi: ${fallbackStatus}`);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const raw = String(reader.result || "").trim();
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.detail === "string") {
+              return resolve(parsed.detail);
+            }
+          } catch (_) {}
+          resolve(raw || `Xatolik kodi: ${fallbackStatus}`);
+        };
+        reader.onerror = () => resolve(`Xatolik kodi: ${fallbackStatus}`);
+        reader.readAsText(blob);
       });
     }
 
@@ -1137,30 +806,37 @@
       try {
         if (cFile.type.startsWith("image/")) {
           const img = await readImg(await readDataUrl(cFile));
-          cProg.setPct(55, "Rasm sifati moslashtirilmoqda...");
-          const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
-          canvas.getContext("2d").drawImage(img, 0, 0);
+          cProg.setPct(55, "Oq fon va rasm sifati tayyorlanmoqda...");
+          const canvas = drawOnWhiteCanvas(img);
           cProg.setPct(82, "Yangi fayl yig‘ilmoqda...");
-          const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
+          const rawBlob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
           const base = cFile.name.replace(/\.[^/.]+$/, "");
-          const outName = `${base}_zichlangan.jpg`;
-          cResult = { blob, name: outName };
+          let finalBlob = rawBlob;
+          let outName = `${base}_zichlangan.jpg`;
+          let note = `${(cFile.size / 1048576).toFixed(2)} MB → ${(rawBlob.size / 1048576).toFixed(2)} MB`;
+
+          if (rawBlob.size >= cFile.size) {
+            finalBlob = cFile;
+            outName = cFile.name;
+            note = `Fayl hajmi allaqachon ixcham (${(cFile.size / 1048576).toFixed(2)} MB), asl fayl saqlandi.`;
+          }
+
+          cResult = { blob: finalBlob, name: outName };
           cProg.finish("Tayyor (100%)");
-          cResInfo.textContent = `${outName} · ${(cFile.size / 1048576).toFixed(2)} MB → ${(blob.size / 1048576).toFixed(2)} MB`;
+          cResInfo.textContent = `${outName} · ${note}`;
           cRes.classList.add("show");
         } else if (cFile.type === "application/pdf") {
           const { PDFDocument } = PDFLib;
-          const src = await PDFDocument.load(await cFile.arrayBuffer(), { ignoreEncryption: true });
+          const src = await loadUnencryptedPdf(await cFile.arrayBuffer());
           cProg.setPct(50, "PDF sahifalari ko‘chirilmoqda...");
           const out = await PDFDocument.create();
           const pages = await out.copyPages(src, src.getPageIndices());
           pages.forEach((p) => out.addPage(p));
-          cProg.setPct(85, "Struktura siqilmoqda...");
+          cProg.setPct(85, "Struktura ixchamlanmoqda...");
           const bytes = await out.save({ useObjectStreams: true });
           const blob = new Blob([bytes], { type: "application/pdf" });
           const base = cFile.name.replace(/\.[^/.]+$/, "");
-          const outName = `${base}_zichlangan.pdf`;
+          const outName = `${base}_optimallangan.pdf`;
           cResult = { blob, name: outName };
           cProg.finish("Tayyor (100%)");
           cResInfo.textContent = `${outName} · ${(cFile.size / 1048576).toFixed(2)} MB → ${(blob.size / 1048576).toFixed(2)} MB`;
@@ -1213,9 +889,7 @@
           const f = iFiles[idx];
           iProg.setPct(10 + Math.round(((idx + 1) / iFiles.length) * 80), `Rasm ${idx + 1}/${iFiles.length} qo‘shilmoqda...`);
           const img = await readImg(await readDataUrl(f));
-          const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
-          canvas.getContext("2d").drawImage(img, 0, 0);
+          const canvas = drawOnWhiteCanvas(img);
           const jpgBytes = await fetch(canvas.toDataURL("image/jpeg", 0.92)).then((r) => r.arrayBuffer());
           const emb = await doc.embedJpg(jpgBytes);
 
@@ -1287,6 +961,7 @@
       const xhr = new XMLHttpRequest();
       xhr.open("POST", CONVERT_URL, true);
       xhr.responseType = "blob";
+      xhr.timeout = 180000;
 
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) {
@@ -1306,7 +981,7 @@
         }
       };
 
-      xhr.onload = () => {
+      xhr.onload = async () => {
         if (xhr.status >= 200 && xhr.status < 300) {
           const base = oFile.name.replace(/\.[^/.]+$/, "");
           const outName = `${base}.pdf`;
@@ -1317,10 +992,15 @@
           oRes.classList.add("show");
         } else {
           oProg.hide();
-          const reader = new FileReader();
-          reader.onload = () => showErr(oMsg, `Xatolik: ${reader.result || `Kod: ${xhr.status}`}`);
-          reader.readAsText(xhr.response || new Blob());
+          const detail = await parseErrorBlob(xhr.response, xhr.status);
+          showErr(oMsg, detail);
         }
+        setBtnLoading(oBtn, false, "↑ PDFga o‘tkazish");
+      };
+
+      xhr.ontimeout = () => {
+        oProg.hide();
+        showErr(oMsg, "Server javob berish vaqti tugadi. Qayta urinib ko‘ring.");
         setBtnLoading(oBtn, false, "↑ PDFga o‘tkazish");
       };
 
@@ -1370,7 +1050,7 @@
         for (let idx = 0; idx < mFiles.length; idx++) {
           const f = mFiles[idx];
           mProg.setPct(12 + Math.round(((idx + 1) / mFiles.length) * 78), `PDF ${idx + 1}/${mFiles.length} birlashtirilmoqda...`);
-          const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+          const src = await loadUnencryptedPdf(await f.arrayBuffer());
           const pages = await merged.copyPages(src, src.getPageIndices());
           pages.forEach((p) => merged.addPage(p));
         }

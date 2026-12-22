@@ -2,7 +2,9 @@ import os
 import shutil
 import subprocess
 import tempfile
-from fastapi import FastAPI, File, HTTPException, UploadFile
+import time
+from collections import defaultdict, deque
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
@@ -12,12 +14,29 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["*"],
+    allow_methods=["POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
+ALLOWED_EXTENSIONS = {".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx"}
 MAX_FILE_SIZE_MB = 20
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
+RATE_LIMIT_PER_MIN = 25
+
+_ip_hits: dict[str, deque[float]] = defaultdict(deque)
+
+
+def check_rate_limit(client_ip: str):
+    now = time.monotonic()
+    q = _ip_hits[client_ip]
+    while q and now - q[0] > 60:
+        q.popleft()
+    if len(q) >= RATE_LIMIT_PER_MIN:
+        raise HTTPException(
+            status_code=429,
+            detail="So‘rovlar soni vaqtinchalik cheklovdan oshdi. Birozdan keyin urinib ko‘ring.",
+        )
+    q.append(now)
 
 
 def cleanup_dir(path: str):
@@ -25,16 +44,36 @@ def cleanup_dir(path: str):
 
 
 @app.post("/convert")
-async def convert_to_pdf(file: UploadFile = File(...)):
+def convert_to_pdf(request: Request, file: UploadFile = File(...)):
+    client_ip = request.client.host if request.client else "unknown"
+    check_rate_limit(client_ip)
+
+    raw_name = file.filename or ""
+    if ".." in raw_name.replace("\\", "/").split("/"):
+        raise HTTPException(status_code=400, detail="Noto‘g‘ri fayl nomi.")
+
+    safe_name = os.path.basename(raw_name.replace("\\", "/"))
+    stem, ext = os.path.splitext(safe_name)
+    ext_lower = ext.lower()
+    download_stem = stem.strip() or "hujjat"
+
+    if ext_lower not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=415,
+            detail="Bu fayl turi qo‘llanmaydi. Faqat Word, Excel va PowerPoint fayllarni yuklang.",
+        )
+
     temp_dir = tempfile.mkdtemp(prefix="office2pdf_")
-    input_path = os.path.join(temp_dir, file.filename or "input_file")
+    profile_dir = os.path.join(temp_dir, "profile")
+    os.makedirs(profile_dir, exist_ok=True)
+    input_path = os.path.join(temp_dir, f"input{ext_lower}")
+    expected_pdf = os.path.join(temp_dir, "input.pdf")
 
     try:
-        # 1. Faylni hajmini tekshirib, bo‘laklab yozish
         total_size = 0
         with open(input_path, "wb") as out_file:
             while True:
-                chunk = await file.read(1024 * 1024)  # 1 MB bo‘laklar
+                chunk = file.file.read(1024 * 1024)
                 if not chunk:
                     break
                 total_size += len(chunk)
@@ -45,11 +84,12 @@ async def convert_to_pdf(file: UploadFile = File(...)):
                     )
                 out_file.write(chunk)
 
-        # 2. LibreOffice orqali PDFga aylantirish
         subprocess.run(
             [
                 "soffice",
+                f"-env:UserInstallation=file://{profile_dir}",
                 "--headless",
+                "--norestore",
                 "--convert-to",
                 "pdf",
                 "--outdir",
@@ -60,17 +100,13 @@ async def convert_to_pdf(file: UploadFile = File(...)):
             timeout=150,
         )
 
-        base_name = os.path.splitext(os.path.basename(input_path))[0]
-        pdf_path = os.path.join(temp_dir, f"{base_name}.pdf")
-
-        if not os.path.exists(pdf_path):
+        if not os.path.exists(expected_pdf):
             raise HTTPException(status_code=500, detail="PDF fayl hosil bo‘lmadi.")
 
-        # 3. Javob foydalanuvchiga yuborib bo‘lingach, vaqtinchalik papkani tozalash
         return FileResponse(
-            path=pdf_path,
+            path=expected_pdf,
             media_type="application/pdf",
-            filename=f"{base_name}.pdf",
+            filename=f"{download_stem}.pdf",
             background=BackgroundTask(cleanup_dir, temp_dir),
         )
 
@@ -80,6 +116,6 @@ async def convert_to_pdf(file: UploadFile = File(...)):
     except subprocess.TimeoutExpired:
         cleanup_dir(temp_dir)
         raise HTTPException(status_code=504, detail="Konvertatsiya vaqti tugadi.")
-    except Exception as e:
+    except Exception as exc:
         cleanup_dir(temp_dir)
-        raise HTTPException(status_code=500, detail=f"Xatolik: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Konvertatsiya xatoligi: {str(exc)}")
