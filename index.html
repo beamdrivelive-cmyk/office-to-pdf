@@ -933,12 +933,28 @@
     }
 
     function updateCompressEstimate() {
-      if (!cFile || !cFile.type.startsWith("image/")) {
+      if (!cFile) {
         cEst.classList.remove("show");
         cEst.textContent = "";
         return;
       }
+
       const origMb = cFile.size / 1048576;
+      const isPdf = cFile.type === "application/pdf" || cFile.name.toLowerCase().endsWith(".pdf");
+
+      if (isPdf) {
+        const curPct = getSelectedCompressPct();
+        cEst.classList.add("show");
+        cEst.textContent = `PDF hajmi: ${origMb.toFixed(2)} MB · Tanlangan ${curPct}% darajasi PDF’ni siqmaydi (Ghostscript qo‘shilmaguncha faqat obyektlar tartiblanadi; aniq foizli siqish uchun Ghostscript kerak).`;
+        return;
+      }
+
+      if (!cFile.type.startsWith("image/")) {
+        cEst.classList.remove("show");
+        cEst.textContent = "";
+        return;
+      }
+
       const mb75 = estimateMbForPct(origMb, 75).toFixed(2);
       const mb55 = estimateMbForPct(origMb, 55).toFixed(2);
       const mb35 = estimateMbForPct(origMb, 35).toFixed(2);
@@ -959,13 +975,11 @@
         return;
       }
       if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-        cEst.classList.remove("show");
-        cEst.textContent = "";
-        cHint.textContent = "PDF uchun alohida siqish yo‘q (Ghostscript qo‘shilmaguncha obyektlar tartiblanadi)";
+        cHint.textContent = "PDF tanlandi — pastda hajm va Ghostscript izohi ko‘rsatilgan";
       } else {
         cHint.textContent = "Rasm hajmiga qarab 75%, 55% va 35% uchun taxminiy MB pastda ko‘rsatilgan";
-        updateCompressEstimate();
       }
+      updateCompressEstimate();
     }
 
     if (cQuality) {
