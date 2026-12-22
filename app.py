@@ -1,11 +1,14 @@
-import shutil, subprocess, uuid
-from pathlib import Path
-from fastapi import FastAPI, File, UploadFile, HTTPException
+import os
+import shutil
+import subprocess
+import tempfile
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
 app = FastAPI()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -13,44 +16,70 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-UPLOAD_DIR = Path("temp_uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
-ALLOWED_EXT = {".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt"}
+MAX_FILE_SIZE_MB = 20
+MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 
-def cleanup(*paths: Path):
-    for p in paths:
-        if p.exists():
-            try: p.unlink()
-            except Exception: pass
+
+def cleanup_dir(path: str):
+    shutil.rmtree(path, ignore_errors=True)
+
 
 @app.post("/convert")
 async def convert_to_pdf(file: UploadFile = File(...)):
-    ext = Path(file.filename).suffix.lower()
-    if ext not in ALLOWED_EXT:
-        raise HTTPException(status_code=400, detail="Faqat Word, Excel va PowerPoint fayllar qo‘llab-quvvatlanadi.")
-
-    job_id = str(uuid.uuid4())
-    in_path = UPLOAD_DIR / f"{job_id}{ext}"
-    out_path = UPLOAD_DIR / f"{job_id}.pdf"
-
-    with in_path.open("wb") as buf:
-        shutil.copyfileobj(file.file, buf)
+    temp_dir = tempfile.mkdtemp(prefix="office2pdf_")
+    input_path = os.path.join(temp_dir, file.filename or "input_file")
 
     try:
-        res = subprocess.run(
-            ["libreoffice", "--headless", "--convert-to", "pdf", "--outdir", str(UPLOAD_DIR), str(in_path)],
-            capture_output=True, text=True, timeout=120
-        )
-        if res.returncode != 0 or not out_path.exists():
-            cleanup(in_path, out_path)
-            raise HTTPException(status_code=500, detail=f"Konvertatsiya xatosi: {res.stderr}")
+        # 1. Faylni hajmini tekshirib, bo‘laklab yozish
+        total_size = 0
+        with open(input_path, "wb") as out_file:
+            while True:
+                chunk = await file.read(1024 * 1024)  # 1 MB bo‘laklar
+                if not chunk:
+                    break
+                total_size += len(chunk)
+                if total_size > MAX_FILE_SIZE_BYTES:
+                    raise HTTPException(
+                        status_code=413,
+                        detail=f"Fayl hajmi {MAX_FILE_SIZE_MB} MB dan oshmasligi kerak.",
+                    )
+                out_file.write(chunk)
 
-        return FileResponse(
-            path=out_path,
-            filename=f"{Path(file.filename).stem}.pdf",
-            media_type="application/pdf",
-            background=BackgroundTask(cleanup, in_path, out_path),
+        # 2. LibreOffice orqali PDFga aylantirish
+        subprocess.run(
+            [
+                "soffice",
+                "--headless",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                temp_dir,
+                input_path,
+            ],
+            check=True,
+            timeout=150,
         )
+
+        base_name = os.path.splitext(os.path.basename(input_path))[0]
+        pdf_path = os.path.join(temp_dir, f"{base_name}.pdf")
+
+        if not os.path.exists(pdf_path):
+            raise HTTPException(status_code=500, detail="PDF fayl hosil bo‘lmadi.")
+
+        # 3. Javob foydalanuvchiga yuborib bo‘lingach, vaqtinchalik papkani tozalash
+        return FileResponse(
+            path=pdf_path,
+            media_type="application/pdf",
+            filename=f"{base_name}.pdf",
+            background=BackgroundTask(cleanup_dir, temp_dir),
+        )
+
+    except HTTPException:
+        cleanup_dir(temp_dir)
+        raise
     except subprocess.TimeoutExpired:
-        cleanup(in_path, out_path)
-        raise HTTPException(status_code=504, detail="Fayl juda katta yoki vaqt tugadi.")
+        cleanup_dir(temp_dir)
+        raise HTTPException(status_code=504, detail="Konvertatsiya vaqti tugadi.")
+    except Exception as e:
+        cleanup_dir(temp_dir)
+        raise HTTPException(status_code=500, detail=f"Xatolik: {str(e)}")
